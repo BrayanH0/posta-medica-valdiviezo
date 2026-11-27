@@ -8,8 +8,7 @@ import { PanelLayoutComponent } from '../../../shared/panel-layout/panel-layout.
   selector: 'app-welcome',
   standalone: true,
   imports: [CommonModule, RouterModule, PanelLayoutComponent],
-  templateUrl: './welcome.component.html',
-  styleUrls: ['./welcome.component.css']
+  templateUrl: './welcome.component.html'
 })
 export class WelcomeComponent {
   // RFC-019: solo presentación. Primer nombre de "userName", que el login ya guarda (no se guarda nada nuevo).

@@ -6,8 +6,7 @@ import { MedicoService, Cita, MENSAJE_SIN_CONEXION } from '../services/medico.se
   selector: 'app-medico-citas-pendientes',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './medico-citas-pendientes.component.html',
-  styleUrls: ['./medico-citas-pendientes.component.css']
+  templateUrl: './medico-citas-pendientes.component.html'
 })
 export class MedicoCitasPendientesComponent implements OnInit {
 
