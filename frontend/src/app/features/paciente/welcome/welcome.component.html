@@ -1,5 +1,5 @@
 <app-panel-layout>
-  <header class="ui-page-head wl-head">
+  <header class="ui-page-head ui-page-head--row">
     <div>
       <h1 class="ui-page-title">Hola, {{ nombre }}</h1>
       <p class="ui-page-sub">Bienvenido a Posta Médica Valdiviezo. ¿Qué desea hacer hoy?</p>
@@ -7,27 +7,27 @@
     <a routerLink="/paciente/registrar-cita" class="ui-btn ui-btn--primary ui-btn--auto">Reservar cita</a>
   </header>
 
-  <section class="wl-band" aria-labelledby="wl-band-title">
+  <section class="ui-band" aria-labelledby="wl-band-title">
     <div>
-      <p class="wl-band__eyebrow">Sus citas</p>
-      <h2 id="wl-band-title" class="wl-band__title">Consulte sus citas y su estado en un solo lugar</h2>
-      <p class="wl-band__text">Vea si su cita está pendiente, confirmada o atendida, y reserve una nueva cuando la necesite.</p>
+      <p class="ui-band__eyebrow">Sus citas</p>
+      <h2 id="wl-band-title" class="ui-band__title">Consulte sus citas y su estado en un solo lugar</h2>
+      <p class="ui-band__text">Vea si su cita está pendiente, confirmada o atendida, y reserve una nueva cuando la necesite.</p>
     </div>
-    <a routerLink="/paciente/mis-citas" class="wl-band__link">Ver mis citas</a>
+    <a routerLink="/paciente/mis-citas" class="ui-band__link">Ver mis citas</a>
   </section>
 
-  <section class="wl-shortcuts" aria-label="Accesos rápidos">
-    <a routerLink="/paciente/registrar-cita" class="ui-card wl-shortcut">
-      <span class="wl-shortcut__title">Registrar cita</span>
-      <span class="wl-shortcut__text">Elija especialidad, médico, fecha y horario.</span>
+  <section class="ui-shortcuts" aria-label="Accesos rápidos">
+    <a routerLink="/paciente/registrar-cita" class="ui-card ui-shortcut">
+      <span class="ui-shortcut__title">Registrar cita</span>
+      <span class="ui-shortcut__text">Elija especialidad, médico, fecha y horario.</span>
     </a>
-    <a routerLink="/paciente/mis-citas" class="ui-card wl-shortcut">
-      <span class="wl-shortcut__title">Mis citas</span>
-      <span class="wl-shortcut__text">Revise el estado de sus citas.</span>
+    <a routerLink="/paciente/mis-citas" class="ui-card ui-shortcut">
+      <span class="ui-shortcut__title">Mis citas</span>
+      <span class="ui-shortcut__text">Revise el estado de sus citas.</span>
     </a>
-    <a routerLink="/paciente/historial-medico" class="ui-card wl-shortcut">
-      <span class="wl-shortcut__title">Historial médico</span>
-      <span class="wl-shortcut__text">Consulte sus diagnósticos y anotaciones.</span>
+    <a routerLink="/paciente/historial-medico" class="ui-card ui-shortcut">
+      <span class="ui-shortcut__title">Historial médico</span>
+      <span class="ui-shortcut__text">Consulte sus diagnósticos y anotaciones.</span>
     </a>
   </section>
 </app-panel-layout>
