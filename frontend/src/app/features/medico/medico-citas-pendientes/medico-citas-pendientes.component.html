@@ -47,23 +47,23 @@
 </div>
 
 <!-- Confirmation Modal -->
-<div class="modal-overlay" *ngIf="selectedCita">
-    <div class="modal-content">
-        <div class="modal-header" [ngClass]="{'header-accept': actionType === 'aceptar', 'header-cancel': actionType === 'cancelar'}">
-            <h3>{{ actionType === 'aceptar' ? 'Aceptar Cita' : 'Cancelar Cita' }}</h3>
-            <button class="close-btn" aria-label="Cerrar" [disabled]="procesando" (click)="closeModal()">×</button>
+<div class="modal-overlay ui-modal-overlay" *ngIf="selectedCita">
+    <div class="modal-content ui-modal" role="dialog" aria-modal="true" aria-labelledby="modal-cita-titulo">
+        <div class="modal-header ui-modal__head" [ngClass]="{'header-accept': actionType === 'aceptar', 'header-cancel': actionType === 'cancelar'}">
+            <h3 id="modal-cita-titulo">{{ actionType === 'aceptar' ? 'Aceptar Cita' : 'Cancelar Cita' }}</h3>
+            <button class="close-btn ui-modal__close" aria-label="Cerrar" [disabled]="procesando" (click)="closeModal()">×</button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body ui-modal__body">
             <p>¿Estás seguro que deseas <strong>{{ actionType === 'aceptar' ? 'aceptar' : 'cancelar' }}</strong> la siguiente cita?</p>
-            <div class="cita-summary">
+            <div class="cita-summary ui-summary">
                 <p><strong>Paciente:</strong> {{ selectedCita.pacienteNombres }} {{ selectedCita.pacienteApellidos }}</p>
                 <p><strong>Fecha:</strong> {{ selectedCita.fecha }} - {{ selectedCita.hora }}</p>
                 <p><strong>Motivo:</strong> {{ selectedCita.motivo }}</p>
             </div>
         </div>
-        <div class="modal-footer">
-            <button class="btn-secondary" [disabled]="procesando" (click)="closeModal()">Volver</button>
-            <button [class]="actionType === 'aceptar' ? 'btn-confirm-accept' : 'btn-confirm-cancel'" [disabled]="procesando" (click)="executeAction()">
+        <div class="modal-footer ui-modal__foot">
+            <button class="btn-secondary ui-btn ui-btn--secondary" [disabled]="procesando" (click)="closeModal()">Volver</button>
+            <button [class]="actionType === 'aceptar' ? 'btn-confirm-accept ui-btn ui-btn--success' : 'btn-confirm-cancel ui-btn ui-btn--danger'" [disabled]="procesando" (click)="executeAction()">
                 {{ procesando ? 'Guardando...' : 'Confirmar ' + (actionType === 'aceptar' ? 'Aceptación' : 'Cancelación') }}
             </button>
         </div>

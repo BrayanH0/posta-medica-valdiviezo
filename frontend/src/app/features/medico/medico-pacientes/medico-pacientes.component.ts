@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MedicoService, PacienteMedico, MENSAJE_SIN_CONEXION } from '../services/medico.service';
 
@@ -31,5 +31,11 @@ export class MedicoPacientesComponent implements OnInit {
 
   closeModal() {
     this.selectedPaciente = null;
+  }
+
+  /** RFC-019 (Parte 3): la tecla Escape cierra el modal (solo presentación; hace lo mismo que el botón "Cerrar"). */
+  @HostListener('document:keydown.escape')
+  alPulsarEscape() {
+    this.closeModal();
   }
 }
