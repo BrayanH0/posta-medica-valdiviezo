@@ -64,6 +64,17 @@
   padding: 0 8px;
 }
 
+/* Título opcional del panel (por ejemplo "Panel Médico"), justo bajo la marca */
+.pl-panel-title {
+  margin: -12px 0 0;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
 /* El botón X, el fondo oscuro y la barra superior solo existen en celular */
 .pl-close,
 .pl-backdrop {
