@@ -2,7 +2,7 @@
 // no se renderiza nada ni se llama al backend (el cajón, las tarjetas y los modales se prueban en navegador: E10).
 import { Subject, of } from 'rxjs';
 import { ENLACES_MEDICO } from './medico-dashboard.component';
-import { ENLACES_PACIENTE, PanelLayoutComponent } from '../paciente/paciente-layout/paciente-layout.component';
+import { ENLACES_PACIENTE, PanelLayoutComponent } from '../../shared/panel-layout/panel-layout.component';
 import { MedicoCitasPendientesComponent } from './medico-citas-pendientes/medico-citas-pendientes.component';
 import { MedicoPacientesComponent } from './medico-pacientes/medico-pacientes.component';
 import { Cita, PacienteMedico } from './services/medico.service';

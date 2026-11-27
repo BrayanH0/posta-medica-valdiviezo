@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { PanelLayoutComponent } from '../paciente-layout/paciente-layout.component';
+import { PanelLayoutComponent } from '../../../shared/panel-layout/panel-layout.component';
 
 @Component({
   selector: 'app-mis-citas',

@@ -1,7 +1,7 @@
 // RFC-019 (Parte 2, cajón del menú): el cajón bloquea el scroll de la página mientras está abierto y lo suelta al cerrarse,
 // al destruirse el componente o al ensancharse la ventana. Router y AuthService son dobles de prueba; el foco, la posición
 // y la animación se prueban en E08 (navegador).
-import { PanelLayoutComponent } from './paciente-layout.component';
+import { PanelLayoutComponent } from './panel-layout.component';
 
 describe('PanelLayoutComponent (cajón del menú)', () => {
   let layout: PanelLayoutComponent;

@@ -1,10 +1,10 @@
 import { Component, ElementRef, HostListener, Input, OnDestroy, ViewChild } from '@angular/core';
 import { RouterModule, Router } from '@angular/router';
-import { AuthService } from '../../../core/services/auth';
+import { AuthService } from '../../core/services/auth';
 
-// RFC-019 (Parte 3): este componente se llama ahora PanelLayoutComponent (antes PacienteLayoutComponent): es el marco
-// compartido de los paneles (paciente hoy; médico y administrador después). Solo cambió el nombre y el selector; la carpeta
-// y los archivos conservan su nombre original (mover carpetas exige git mv, que CLAUDE.md no permite hacer desde la terminal).
+// RFC-019 (Parte 3): este componente se llama PanelLayoutComponent (antes PacienteLayoutComponent) y vive en
+// shared/panel-layout (antes features/paciente/paciente-layout): es el marco compartido de los paneles (paciente y médico;
+// el administrador después). Solo cambiaron el nombre, el selector y la ubicación.
 // RFC-019 (Parte 2): marco compartido de las pantallas del paciente. Menú lateral blanco con el
 // ítem activo en azul claro y "Cerrar Sesión" al final (AUD-DIS-11). Es solo presentación: la
 // navegación usa las mismas rutas y el cierre de sesión llama a AuthService.logout, igual que antes.
@@ -37,8 +37,8 @@ export const ENLACES_PACIENTE: EnlacePanel[] = [
   selector: 'app-panel-layout',
   standalone: true,
   imports: [RouterModule],
-  templateUrl: './paciente-layout.component.html',
-  styleUrls: ['./paciente-layout.component.css']
+  templateUrl: './panel-layout.component.html',
+  styleUrls: ['./panel-layout.component.css']
 })
 export class PanelLayoutComponent implements OnDestroy {
   /** Enlaces del menú; por defecto, los del paciente. */

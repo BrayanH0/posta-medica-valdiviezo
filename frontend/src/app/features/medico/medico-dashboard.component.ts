@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { EnlacePanel, PanelLayoutComponent } from '../paciente/paciente-layout/paciente-layout.component';
+import { EnlacePanel, PanelLayoutComponent } from '../../shared/panel-layout/panel-layout.component';
 
 const CALENDARIO = 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z';
 

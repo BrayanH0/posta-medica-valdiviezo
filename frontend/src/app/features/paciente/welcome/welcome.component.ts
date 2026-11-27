@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
-import { PanelLayoutComponent } from '../paciente-layout/paciente-layout.component';
+import { PanelLayoutComponent } from '../../../shared/panel-layout/panel-layout.component';
 
 @Component({
   selector: 'app-welcome',
