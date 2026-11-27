@@ -1,10 +1,13 @@
 <div class="pacientes-container">
-    <h2>Gestión de Pacientes</h2>
+    <header class="ui-page-head">
+        <h1 class="ui-page-title">Gestión de Pacientes</h1>
+        <p class="ui-page-sub">Pacientes que tienen citas con usted.</p>
+    </header>
 
-    <div *ngIf="error" class="error-message">{{ error }}</div>
+    <div *ngIf="error" class="error-message ui-alert ui-alert--danger" role="alert">{{ error }}</div>
 
-    <div class="table-container" *ngIf="pacientes">
-        <table>
+    <div class="table-container ui-table-card" *ngIf="pacientes">
+        <table class="ui-table ui-table--cards">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -20,16 +23,16 @@
             </thead>
             <tbody>
                 <tr *ngFor="let paciente of pacientes">
-                    <td>{{ paciente.idPaciente }}</td>
-                    <td>{{ paciente.nombres }}</td>
-                    <td>{{ paciente.apellidos }}</td>
-                    <td>{{ paciente.dni }}</td>
-                    <td>{{ paciente.fechaNacimiento | date:'dd/MM/yyyy' }}</td>
-                    <td>{{ paciente.sexo === 'M' ? 'Masculino' : 'Femenino' }}</td>
-                    <td>{{ paciente.estadoPaciente }}</td>
-                    <td>{{ paciente.departamento }} - {{ paciente.distrito }}</td>
-                    <td>
-                        <button class="btn-resumen" (click)="openModal(paciente)">Resumen</button>
+                    <td data-label="ID">{{ paciente.idPaciente }}</td>
+                    <td data-label="Nombres">{{ paciente.nombres }}</td>
+                    <td data-label="Apellidos">{{ paciente.apellidos }}</td>
+                    <td data-label="DNI">{{ paciente.dni }}</td>
+                    <td data-label="Fecha Nacimiento">{{ paciente.fechaNacimiento | date:'dd/MM/yyyy' }}</td>
+                    <td data-label="Sexo">{{ paciente.sexo === 'M' ? 'Masculino' : 'Femenino' }}</td>
+                    <td data-label="Estado">{{ paciente.estadoPaciente }}</td>
+                    <td data-label="Ubigeo">{{ paciente.departamento }} - {{ paciente.distrito }}</td>
+                    <td data-label="Acciones">
+                        <button class="btn-resumen ui-btn ui-btn--secondary ui-btn--sm" (click)="openModal(paciente)">Resumen</button>
                     </td>
                 </tr>
                 <tr *ngIf="pacientes.length === 0">

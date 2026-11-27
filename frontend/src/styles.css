@@ -286,6 +286,12 @@ body {
   border-color: #f1c9c9;
 }
 
+.ui-alert--success {
+  color: #14532d;
+  background: #dcfce7;
+  border-color: #bbf7d0;
+}
+
 .ui-alert--warn {
   color: var(--warn);
   background: var(--warn-bg);
@@ -403,6 +409,149 @@ body {
   font-size: 14px;
   line-height: 1.5;
   color: var(--text-2);
+}
+
+/* ---------- Tablas de los paneles (RFC-019, Parte 3) ----------
+   En escritorio es una tabla normal dentro de una tarjeta. En celular (≤ 760 px) cada fila pasa a ser una tarjeta con
+   "Etiqueta: valor" (la etiqueta sale del atributo data-label de cada celda): sin scroll lateral. La estructura sigue
+   siendo una tabla (table, thead, th, tr, td), así que lo que revisan las pruebas no cambia. */
+.ui-table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.ui-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ui-table tbody tr:hover {
+  background: var(--bg);
+}
+
+.ui-table .empty-message {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.ui-table__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Botones chicos y de acción (las clases btn-accept, btn-cancel y btn-resumen las usan las pruebas y se conservan) */
+.ui-btn--sm {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.ui-btn--success {
+  color: #ffffff;
+  background: #1f7a45;
+}
+
+.ui-btn--success:hover {
+  background: #186137;
+}
+
+.ui-btn--danger {
+  color: #ffffff;
+  background: var(--danger);
+}
+
+.ui-btn--danger:hover {
+  background: #8a2424;
+}
+
+@media (max-width: 760px) {
+  .ui-table--cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ui-table--cards,
+  .ui-table--cards tbody {
+    display: block;
+  }
+
+  .ui-table--cards tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ui-table--cards tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ui-table--cards td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 16px;
+    text-align: right;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-table--cards td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-2);
+  }
+
+  /* Sin etiqueta (por ejemplo el mensaje de "no hay citas"): ocupa todo el ancho y centrado */
+  .ui-table--cards td:not([data-label])::before,
+  .ui-table--cards td.empty-message::before {
+    content: none;
+  }
+
+  .ui-table--cards td.empty-message {
+    display: block;
+    text-align: center;
+  }
+
+  .ui-table--cards .ui-table__acciones {
+    justify-content: flex-end;
+  }
 }
 
 /* Con un cajón de menú abierto la página de atrás no se desplaza (conserva su posición). Reutilizable en otros paneles. */
