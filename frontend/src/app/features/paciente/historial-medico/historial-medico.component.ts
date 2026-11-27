@@ -2,12 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { PacienteLayoutComponent } from '../paciente-layout/paciente-layout.component';
+import { PanelLayoutComponent } from '../paciente-layout/paciente-layout.component';
 
 @Component({
   selector: 'app-historial-medico',
   standalone: true,
-  imports: [CommonModule, RouterModule, HttpClientModule, PacienteLayoutComponent],
+  imports: [CommonModule, RouterModule, HttpClientModule, PanelLayoutComponent],
   templateUrl: './historial-medico.component.html',
   styleUrls: ['./historial-medico.component.css']
 })

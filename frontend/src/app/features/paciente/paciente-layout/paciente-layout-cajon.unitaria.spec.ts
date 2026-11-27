@@ -1,14 +1,14 @@
 // RFC-019 (Parte 2, cajón del menú): el cajón bloquea el scroll de la página mientras está abierto y lo suelta al cerrarse,
 // al destruirse el componente o al ensancharse la ventana. Router y AuthService son dobles de prueba; el foco, la posición
 // y la animación se prueban en E08 (navegador).
-import { PacienteLayoutComponent } from './paciente-layout.component';
+import { PanelLayoutComponent } from './paciente-layout.component';
 
-describe('PacienteLayoutComponent (cajón del menú)', () => {
-  let layout: PacienteLayoutComponent;
+describe('PanelLayoutComponent (cajón del menú)', () => {
+  let layout: PanelLayoutComponent;
   const bloqueado = () => document.body.classList.contains('ui-sin-scroll');
 
   beforeEach(() => {
-    layout = new PacienteLayoutComponent(jasmine.createSpyObj('Router', ['navigate']), jasmine.createSpyObj('AuthService', ['logout']));
+    layout = new PanelLayoutComponent(jasmine.createSpyObj('Router', ['navigate']), jasmine.createSpyObj('AuthService', ['logout']));
   });
 
   afterEach(() => document.body.classList.remove('ui-sin-scroll'));

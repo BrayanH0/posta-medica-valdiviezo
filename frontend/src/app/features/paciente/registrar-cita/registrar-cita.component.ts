@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { calcularHorariosDisponibles, diaDeLaSemana, horaAMinutos, minutosAHora } from './horarios-cita';
-import { PacienteLayoutComponent } from '../paciente-layout/paciente-layout.component';
+import { PanelLayoutComponent } from '../paciente-layout/paciente-layout.component';
 
 // Por si el 409 llega sin cuerpo (el backend manda este mismo texto en "message")
 export const MENSAJE_HORARIO_OCUPADO = 'Ese horario ya fue reservado. Elija otra hora.';
@@ -12,7 +12,7 @@ export const MENSAJE_HORARIO_OCUPADO = 'Ese horario ya fue reservado. Elija otra
 @Component({
   selector: 'app-registrar-cita',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HttpClientModule, PacienteLayoutComponent],
+  imports: [CommonModule, FormsModule, RouterModule, HttpClientModule, PanelLayoutComponent],
   templateUrl: './registrar-cita.component.html',
   styleUrls: ['./registrar-cita.component.css']
 })

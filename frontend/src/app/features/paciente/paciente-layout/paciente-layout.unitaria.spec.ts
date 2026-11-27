@@ -1,18 +1,18 @@
 // RFC-019 (Parte 2): pruebas unitarias del menú del paciente y del resumen de Registrar cita.
 // Router, AuthService e HttpClient son dobles de prueba; no se renderiza nada ni se llama al backend.
-import { PacienteLayoutComponent } from './paciente-layout.component';
+import { PanelLayoutComponent } from './paciente-layout.component';
 import { RegistrarCitaComponent } from '../registrar-cita/registrar-cita.component';
 import { MisCitasComponent } from '../mis-citas/mis-citas.component';
 
-describe('PacienteLayoutComponent (menú del paciente)', () => {
+describe('PanelLayoutComponent (menú del paciente)', () => {
   let router: jasmine.SpyObj<any>;
   let auth: jasmine.SpyObj<any>;
-  let layout: PacienteLayoutComponent;
+  let layout: PanelLayoutComponent;
 
   beforeEach(() => {
     router = jasmine.createSpyObj('Router', ['navigate']);
     auth = jasmine.createSpyObj('AuthService', ['logout']);
-    layout = new PacienteLayoutComponent(router, auth);
+    layout = new PanelLayoutComponent(router, auth);
   });
 
   it('U98 el menú empieza cerrado y alternarMenu / cerrarMenu lo abren y lo cierran', () => {
