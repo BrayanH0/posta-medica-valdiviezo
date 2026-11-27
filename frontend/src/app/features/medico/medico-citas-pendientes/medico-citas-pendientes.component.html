@@ -1,14 +1,17 @@
 <div class="citas-container">
-    <h2>Gestión de Citas Pendientes</h2>
+    <header class="ui-page-head">
+        <h1 class="ui-page-title">Gestión de Citas Pendientes</h1>
+        <p class="ui-page-sub">Acepte o cancele las citas que esperan su respuesta.</p>
+    </header>
 
-    <div *ngIf="error" class="error-message">{{ error }}</div>
+    <div *ngIf="error" class="error-message ui-alert ui-alert--danger" role="alert">{{ error }}</div>
 
     <div role="status" aria-live="polite">
-        <div *ngIf="mensaje" class="alert alert-success">{{ mensaje }}</div>
+        <div *ngIf="mensaje" class="alert alert-success ui-alert ui-alert--success">{{ mensaje }}</div>
     </div>
 
-    <div class="table-container" *ngIf="citas">
-        <table>
+    <div class="table-container ui-table-card" *ngIf="citas">
+        <table class="ui-table ui-table--cards">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -22,15 +25,17 @@
             </thead>
             <tbody>
                 <tr *ngFor="let cita of citas">
-                    <td>{{ cita.idCita }}</td>
-                    <td>{{ cita.pacienteNombres }} {{ cita.pacienteApellidos }}</td>
-                    <td>{{ cita.pacienteDni }}</td>
-                    <td>{{ cita.fecha }}</td>
-                    <td>{{ cita.hora }}</td>
-                    <td>{{ cita.motivo }}</td>
-                    <td class="actions-cell">
-                        <button class="btn-action btn-accept" [disabled]="procesando" (click)="confirmAction(cita, 'aceptar')">Aceptar</button>
-                        <button class="btn-action btn-cancel" [disabled]="procesando" (click)="confirmAction(cita, 'cancelar')">Cancelar</button>
+                    <td data-label="ID">{{ cita.idCita }}</td>
+                    <td data-label="Paciente">{{ cita.pacienteNombres }} {{ cita.pacienteApellidos }}</td>
+                    <td data-label="DNI">{{ cita.pacienteDni }}</td>
+                    <td data-label="Fecha">{{ cita.fecha }}</td>
+                    <td data-label="Hora">{{ cita.hora }}</td>
+                    <td data-label="Motivo">{{ cita.motivo }}</td>
+                    <td data-label="Acciones">
+                        <div class="actions-cell ui-table__acciones">
+                            <button class="btn-action btn-accept ui-btn ui-btn--sm ui-btn--success" [disabled]="procesando" (click)="confirmAction(cita, 'aceptar')">Aceptar</button>
+                            <button class="btn-action btn-cancel ui-btn ui-btn--sm ui-btn--danger" [disabled]="procesando" (click)="confirmAction(cita, 'cancelar')">Cancelar</button>
+                        </div>
                     </td>
                 </tr>
                 <tr *ngIf="citas.length === 0">
