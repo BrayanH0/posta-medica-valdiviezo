@@ -1,12 +1,15 @@
+<!-- RFC-019 (Parte 4): mismo estilo que las tablas del médico. En celular cada fila es una tarjeta (ui-table--cards). -->
 <div class="admin-medicos-container">
-  <h2>Gestión de Médicos</h2>
-  
-  <div class="table-actions">
-    <button class="btn-refresh" (click)="cargarMedicos()">🔄 Actualizar</button>
-  </div>
+  <header class="ui-page-head ui-page-head--row">
+    <div>
+      <h1 class="ui-page-title">Gestión de Médicos</h1>
+      <p class="ui-page-sub">Médicos registrados en la posta, con su CMP y su especialidad.</p>
+    </div>
+    <button type="button" class="btn-refresh ui-btn ui-btn--secondary ui-btn--auto" (click)="cargarMedicos()">Actualizar</button>
+  </header>
 
-  <div class="table-wrapper">
-    <table class="medicos-table">
+  <div class="table-wrapper ui-table-card">
+    <table class="medicos-table ui-table ui-table--cards-amplio">
       <thead>
         <tr>
           <th>ID Médico</th>
@@ -19,15 +22,15 @@
       </thead>
       <tbody>
         <tr *ngFor="let medico of medicos">
-          <td>{{ medico.id_medico }}</td>
-          <td>{{ medico.nombre_medico }}</td>
-          <td>{{ medico.apellido_medico }}</td>
-          <td>{{ medico.cmp }}</td>
-          <td>{{ medico.nombre_especialidad }}</td>
-          <td>{{ medico.descripcion }}</td>
+          <td data-label="ID Médico">{{ medico.id_medico }}</td>
+          <td data-label="Nombres">{{ medico.nombre_medico }}</td>
+          <td data-label="Apellidos">{{ medico.apellido_medico }}</td>
+          <td data-label="CMP">{{ medico.cmp }}</td>
+          <td data-label="Especialidad">{{ medico.nombre_especialidad }}</td>
+          <td data-label="Descripción">{{ medico.descripcion }}</td>
         </tr>
         <tr *ngIf="medicos.length === 0">
-          <td colspan="6" class="no-data">No hay médicos registrados</td>
+          <td colspan="6" class="no-data empty-message">No hay médicos registrados</td>
         </tr>
       </tbody>
     </table>

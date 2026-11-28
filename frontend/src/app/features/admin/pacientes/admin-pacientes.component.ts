@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ServicePaciente } from '../../../core/services/service-paciente';
@@ -8,8 +8,7 @@ import { paciente } from '../../../shared/models/model-paciente';
   selector: 'app-admin-pacientes',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './admin-pacientes.component.html',
-  styleUrls: ['./admin-pacientes.component.css']
+  templateUrl: './admin-pacientes.component.html'
 })
 export class AdminPacientesComponent implements OnInit {
   pacientes: paciente[] = [];
@@ -87,6 +86,12 @@ export class AdminPacientesComponent implements OnInit {
         alert(mensaje);
       }
     });
+  }
+
+  // RFC-019 (Parte 4), solo presentación: la tecla Escape cierra el modal de edición (igual que el botón "Cancelar").
+  @HostListener('document:keydown.escape')
+  alPulsarEscape() {
+    if (this.modoEdicion) this.cancelarEdicion();
   }
 
   cancelarEdicion() {

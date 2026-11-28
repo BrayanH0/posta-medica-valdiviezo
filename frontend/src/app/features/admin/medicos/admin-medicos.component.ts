@@ -8,8 +8,7 @@ import { MedicoEspecialidad } from '../../../shared/models/model-medico-especial
   selector: 'app-admin-medicos',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './admin-medicos.component.html',
-  styleUrls: ['./admin-medicos.component.css']
+  templateUrl: './admin-medicos.component.html'
 })
 export class AdminMedicosComponent implements OnInit {
   medicos: MedicoEspecialidad[] = [];
