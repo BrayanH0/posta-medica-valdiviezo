@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MedicoService, Cita, MENSAJE_SIN_CONEXION } from '../services/medico.service';
 
@@ -6,8 +6,7 @@ import { MedicoService, Cita, MENSAJE_SIN_CONEXION } from '../services/medico.se
   selector: 'app-medico-citas-pendientes',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './medico-citas-pendientes.component.html',
-  styleUrls: ['./medico-citas-pendientes.component.css']
+  templateUrl: './medico-citas-pendientes.component.html'
 })
 export class MedicoCitasPendientesComponent implements OnInit {
 
@@ -50,6 +49,12 @@ export class MedicoCitasPendientesComponent implements OnInit {
     if (this.procesando) return;
     this.selectedCita = null;
     this.actionType = null;
+  }
+
+  /** RFC-019 (Parte 3): la tecla Escape cierra el modal (solo presentación; hace lo mismo que el botón "Volver", incluida la guarda de `procesando`). */
+  @HostListener('document:keydown.escape')
+  alPulsarEscape() {
+    this.closeModal();
   }
 
   executeAction() {

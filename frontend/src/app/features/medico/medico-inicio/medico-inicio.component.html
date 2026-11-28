@@ -1,15 +1,36 @@
-<div class="welcome-banner">
-    <h1>Bienvenido al Panel Médico</h1>
-    <p>Sistema de Gestión de Posta Médica Valdiviezo</p>
-</div>
+<!-- RFC-019 (Parte 3): mismo estilo que la bienvenida del paciente (clases ui-* de styles.css). Sin llamadas nuevas a la API. -->
+<header class="ui-page-head ui-page-head--row">
+    <div>
+        <h1 class="ui-page-title">Hola, {{ nombre }}</h1>
+        <p class="ui-page-sub">Bienvenido al Panel Médico. Sistema de Gestión de Posta Médica Valdiviezo.</p>
+    </div>
+    <a routerLink="/medico-dashboard/citas-pendientes" class="ui-btn ui-btn--primary ui-btn--auto">Ver citas pendientes</a>
+</header>
 
-<div class="cards-container">
-    <div class="card">
-        <h3>Gestión de Citas</h3>
-        <p>Revise sus citas pendientes, confirmadas y canceladas desde el menú lateral.</p>
+<section class="ui-band" aria-labelledby="mi-band-title">
+    <div>
+        <p class="ui-band__eyebrow">Gestión de Citas</p>
+        <h2 id="mi-band-title" class="ui-band__title">Revise y responda las citas de sus pacientes</h2>
+        <p class="ui-band__text">Revise sus citas pendientes, confirmadas y canceladas desde el menú lateral.</p>
     </div>
-    <div class="card">
-        <h3>Pacientes</h3>
-        <p>Acceda a la información de sus pacientes y su historial médico.</p>
-    </div>
-</div>
+    <a routerLink="/medico-dashboard/pacientes" class="ui-band__link">Ver pacientes</a>
+</section>
+
+<section class="ui-shortcuts" aria-label="Accesos rápidos">
+    <a routerLink="/medico-dashboard/citas-pendientes" class="ui-card ui-shortcut">
+        <span class="ui-shortcut__title">Citas Pendientes</span>
+        <span class="ui-shortcut__text">Acepte o cancele las citas que esperan su respuesta.</span>
+    </a>
+    <a routerLink="/medico-dashboard/citas-aprobadas" class="ui-card ui-shortcut">
+        <span class="ui-shortcut__title">Citas Confirmadas</span>
+        <span class="ui-shortcut__text">Consulte las citas que ya confirmó.</span>
+    </a>
+    <a routerLink="/medico-dashboard/citas-canceladas" class="ui-card ui-shortcut">
+        <span class="ui-shortcut__title">Citas Canceladas</span>
+        <span class="ui-shortcut__text">Revise las citas canceladas.</span>
+    </a>
+    <a routerLink="/medico-dashboard/pacientes" class="ui-card ui-shortcut">
+        <span class="ui-shortcut__title">Pacientes</span>
+        <span class="ui-shortcut__text">Acceda a la información de sus pacientes y su resumen.</span>
+    </a>
+</section>

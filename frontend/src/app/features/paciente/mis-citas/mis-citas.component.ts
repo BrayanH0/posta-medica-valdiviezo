@@ -3,12 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { PacienteLayoutComponent } from '../paciente-layout/paciente-layout.component';
+import { PanelLayoutComponent } from '../../../shared/panel-layout/panel-layout.component';
 
 @Component({
   selector: 'app-mis-citas',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HttpClientModule, PacienteLayoutComponent],
+  imports: [CommonModule, FormsModule, RouterModule, HttpClientModule, PanelLayoutComponent],
   templateUrl: './mis-citas.component.html',
   styleUrls: ['./mis-citas.component.css']
 })

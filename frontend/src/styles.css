@@ -286,10 +286,439 @@ body {
   border-color: #f1c9c9;
 }
 
+.ui-alert--success {
+  color: #14532d;
+  background: #dcfce7;
+  border-color: #bbf7d0;
+}
+
 .ui-alert--warn {
   color: var(--warn);
   background: var(--warn-bg);
   border-color: #f0d9b0;
+}
+
+/* ---------- Inicio de un panel (RFC-019, Parte 3: antes vivía en welcome del paciente como wl-*; ahora lo comparten paciente y médico) ---------- */
+.ui-page-head--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Franja azul con un mensaje y un enlace */
+.ui-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-bottom: 24px;
+  padding: 28px 32px;
+  color: #ffffff;
+  background: var(--primary);
+  border-radius: var(--radius-lg);
+}
+
+.ui-band > div {
+  flex: 1 1 360px;
+  max-width: 620px;
+}
+
+.ui-band__eyebrow {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #bcd3ee;
+}
+
+.ui-band__title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.ui-band__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #d6e4f5;
+}
+
+.ui-band__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  background: #ffffff;
+  border-radius: var(--radius-md);
+}
+
+.ui-band__link:hover {
+  background: var(--accent-soft);
+}
+
+@media (max-width: 480px) {
+  .ui-band {
+    padding: 22px 20px;
+  }
+
+  .ui-band__title {
+    font-size: 19px;
+  }
+}
+
+/* Tarjetas de acceso rápido */
+.ui-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.ui-shortcut {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.ui-shortcut:hover {
+  background: var(--bg);
+  border-color: var(--accent);
+}
+
+.ui-shortcut__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ui-shortcut__text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* ---------- Tablas de los paneles (RFC-019, Parte 3) ----------
+   En escritorio es una tabla normal dentro de una tarjeta. En celular (≤ 760 px) cada fila pasa a ser una tarjeta con
+   "Etiqueta: valor" (la etiqueta sale del atributo data-label de cada celda): sin scroll lateral. La estructura sigue
+   siendo una tabla (table, thead, th, tr, td), así que lo que revisan las pruebas no cambia. */
+.ui-table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.ui-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ui-table tbody tr:hover {
+  background: var(--bg);
+}
+
+.ui-table .empty-message {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.ui-table__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Botones chicos y de acción (las clases btn-accept, btn-cancel y btn-resumen las usan las pruebas y se conservan) */
+.ui-btn--sm {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.ui-btn--success {
+  color: #ffffff;
+  background: #1f7a45;
+}
+
+.ui-btn--success:hover {
+  background: #186137;
+}
+
+.ui-btn--danger {
+  color: #ffffff;
+  background: var(--danger);
+}
+
+.ui-btn--danger:hover {
+  background: #8a2424;
+}
+
+@media (max-width: 760px) {
+  .ui-table--cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ui-table--cards,
+  .ui-table--cards tbody {
+    display: block;
+  }
+
+  .ui-table--cards tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ui-table--cards tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ui-table--cards td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 16px;
+    text-align: right;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-table--cards td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-2);
+  }
+
+  /* Sin etiqueta (por ejemplo el mensaje de "no hay citas"): ocupa todo el ancho y centrado */
+  .ui-table--cards td:not([data-label])::before,
+  .ui-table--cards td.empty-message::before {
+    content: none;
+  }
+
+  .ui-table--cards td.empty-message {
+    display: block;
+    text-align: center;
+  }
+
+  .ui-table--cards .ui-table__acciones {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- Ventanas modales de los paneles (RFC-019, Parte 3) ----------
+   Se usan junto a las clases que revisan las pruebas (modal-overlay, modal-content, modal-header, modal-body, modal-footer...),
+   que se conservan en las plantillas. */
+.ui-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(22, 40, 63, 0.55);
+}
+
+.ui-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 48px rgba(22, 40, 63, 0.28);
+}
+
+.ui-modal--ancho {
+  width: min(600px, 100%);
+}
+
+.ui-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-modal__head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ui-modal__head.header-accept {
+  background: #dcfce7;
+  border-bottom-color: #bbf7d0;
+}
+
+.ui-modal__head.header-accept h3 {
+  color: #14532d;
+}
+
+.ui-modal__head.header-cancel {
+  background: var(--danger-bg);
+  border-bottom-color: #f1c9c9;
+}
+
+.ui-modal__head.header-cancel h3 {
+  color: var(--danger);
+}
+
+.ui-modal__close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-2);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ui-modal__close:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.ui-modal__close:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ui-modal__body {
+  padding: 20px 22px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.ui-modal__body p {
+  margin: 0 0 10px;
+}
+
+.ui-modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* Resumen de una cita o de un paciente dentro de un modal */
+.ui-summary {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ui-summary p {
+  margin: 4px 0;
+  color: var(--text);
+}
+
+.ui-patient {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.ui-patient h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ui-patient p {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.ui-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ui-details p {
+  margin: 6px 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .ui-details {
+    grid-template-columns: 1fr;
+  }
+
+  .ui-modal__foot > button {
+    flex: 1 1 140px;
+  }
 }
 
 /* Con un cajón de menú abierto la página de atrás no se desplaza (conserva su posición). Reutilizable en otros paneles. */
