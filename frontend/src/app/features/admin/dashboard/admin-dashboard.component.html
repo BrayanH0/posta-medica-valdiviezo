@@ -1,19 +1,5 @@
-<div class="dashboard-wrapper" [class.collapsed]="collapsed">
-  <aside class="sidebar">
-    <div class="logo">Panel Admin</div>
-    <nav class="nav">
-      <a routerLink="inicio" routerLinkActive="active">Inicio</a>
-      <a routerLink="pacientes" routerLinkActive="active">Pacientes</a>
-      <a routerLink="medicos" routerLinkActive="active">Medicos</a>
-      <a routerLink="reportes" routerLinkActive="active">Informes</a>
-      <a routerLink="cant-estado-cita" routerLinkActive="active">Gráficos</a>
-    </nav>
-    <div class="sidebar-footer">
-      <button class="toggle" (click)="toggleSidebar()">{{ collapsed ? '>' : '<' }}</button>
-          <button class="logout-btn" (click)="logout()">Cerrar Sesión</button>
-    </div>
-  </aside>
-  <main class="content">
+<!-- RFC-019 (Parte 4): el panel del administrador usa el mismo marco que el paciente y el médico (menú lateral en escritorio y
+     cajón en celular). Los textos del menú (incluido "Informes") y "Cerrar Sesión" son los de siempre. -->
+<app-panel-layout [enlaces]="enlaces" tituloPanel="Panel Admin" etiquetaMenu="Menú del administrador">
     <router-outlet></router-outlet>
-  </main>
-</div>
+</app-panel-layout>

@@ -852,3 +852,166 @@ body.ui-sin-scroll {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Panel del administrador (RFC-019, Parte 4) ---------- */
+/* Tabla de muchas columnas (Pacientes del admin, 9): con el menú lateral visible (≥ 901 px) la tabla ya no cabe en
+   el contenido a partir de ~1200 px y la tarjeta (overflow: hidden) recortaba los botones de acción. Esta variante pasa a
+   tarjetas hasta 1200 px, con las mismas reglas de .ui-table--cards (que solo valen hasta 760 px). */
+@media (max-width: 1200px) {
+  .ui-table--cards-amplio thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ui-table--cards-amplio,
+  .ui-table--cards-amplio tbody {
+    display: block;
+  }
+
+  .ui-table--cards-amplio tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ui-table--cards-amplio tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ui-table--cards-amplio td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 16px;
+    text-align: right;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-table--cards-amplio td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-2);
+  }
+
+  .ui-table--cards-amplio td:not([data-label])::before,
+  .ui-table--cards-amplio td.empty-message::before {
+    content: none;
+  }
+
+  .ui-table--cards-amplio td.empty-message {
+    display: block;
+    text-align: center;
+  }
+
+  .ui-table--cards-amplio .ui-table__acciones {
+    justify-content: flex-end;
+  }
+}
+
+/* Formulario de un modal en dos columnas en pantalla ancha (una sola en celular) */
+.ui-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+@media (max-width: 520px) {
+  .ui-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tarjetas de indicadores */
+.ui-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin: 0 0 32px;
+}
+
+.ui-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.ui-stat__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--primary);
+  background: var(--accent-soft);
+  border-radius: var(--radius-md);
+}
+
+.ui-stat--ok .ui-stat__icon {
+  color: #14532d;
+  background: #dcfce7;
+}
+
+.ui-stat--danger .ui-stat__icon {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.ui-stat__label {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ui-stat__value {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* Título de una sección dentro de una pantalla */
+.ui-section-title {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Tarjetas de los gráficos */
+.ui-chart-card {
+  margin: 0 0 20px;
+  padding: 20px 22px 12px;
+}
+
+.ui-chart-card .ui-section-title {
+  margin-bottom: 6px;
+}
+
+.ui-chart {
+  width: 100%;
+  height: 360px;
+}
+
+@media (max-width: 480px) {
+  .ui-chart {
+    height: 300px;
+  }
+  .ui-chart-card {
+    padding: 16px 14px 8px;
+  }
+}

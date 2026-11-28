@@ -1,25 +1,28 @@
 import { Component } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../../../core/services/auth';
+import { RouterModule } from '@angular/router';
+import { EnlacePanel, PanelLayoutComponent } from '../../../shared/panel-layout/panel-layout.component';
 
+const CALENDARIO = 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z';
+const PERSONAS = ['M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20', 'M10 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', 'M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.7a3.5 3.5 0 0 1 0 6.6'];
+
+// Menú del administrador: mismas rutas que antes. "Informes" se conserva tal cual (lo buscan las pruebas).
+export const ENLACES_ADMIN: EnlacePanel[] = [
+  { ruta: '/admin/inicio', texto: 'Inicio', iconos: ['M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z'] },
+  { ruta: '/admin/pacientes', texto: 'Pacientes', iconos: PERSONAS },
+  { ruta: '/admin/medicos', texto: 'Médicos', iconos: ['M12 4v16M4 12h16', CALENDARIO] },
+  { ruta: '/admin/reportes', texto: 'Informes', iconos: ['M7 3h8l4 4v14H7z', 'M14 3v5h5M10 13h6M10 17h6'] },
+  { ruta: '/admin/cant-estado-cita', texto: 'Gráficos', iconos: ['M5 20V10M12 20V4M19 20v-7'] }
+];
+
+// RFC-019 (Parte 4): el panel del administrador usa el marco compartido (PanelLayoutComponent). El botón "Cerrar Sesión"
+// lo pinta el marco, que llama a AuthService.logout y vuelve a /login-selection, igual que antes.
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [RouterModule, CommonModule],
-  templateUrl: './admin-dashboard.component.html',
-  styleUrls: ['./admin-dashboard.component.css']
+  imports: [RouterModule, CommonModule, PanelLayoutComponent],
+  templateUrl: './admin-dashboard.component.html'
 })
 export class AdminDashboardComponent {
-  collapsed = false;
-  constructor(private router: Router, private authService: AuthService) {}
-
-  toggleSidebar() {
-    this.collapsed = !this.collapsed;
-  }
-
-  logout() {
-    this.authService.logout();
-    this.router.navigate(['/login-selection']);
-  }
+  readonly enlaces = ENLACES_ADMIN;
 }
