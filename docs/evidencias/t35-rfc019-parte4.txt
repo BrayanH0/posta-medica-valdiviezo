@@ -16,6 +16,14 @@ LÍMITE: no se pudo hacer "diff" contra la corrida de la Parte 3 porque sus arch
 existen; se comparó el número de líneas y el contenido de las líneas de P05-P08, P11, P16, P18, P21 y P22 a mano. Las tres
 corridas de esta sesión (admin, admin-2 y admin-3) dan el mismo bateria.txt y el mismo bateria-apagado.txt (diff vacío).
 
+ADVERTENCIA (09:24): otra sesión de Claude comparte el repositorio y los puertos 8080 y 4200. En las corridas admin-2 y admin-3
+los servidores de correr.cjs no pudieron abrir sus puertos (backend.log: "Port 8080 was already in use"; frontend.log:
+"Port 4200 is already in use"); Playwright y la batería corrieron contra los servidores de la otra sesión (mismo árbol de
+trabajo y mismo backend, sin cambios de backend en esta parte) y la BD fue compartida. Los resultados se anotan como están,
+pero NO son de servidores recién arrancados. Además, esta sesión detuvo por error servidores de la otra a las 09:17
+(PID 2524 y 5800). Ver docs/BITACORA.md, entrada del 2026-11-28 08:49-09:22. Sin registro de si el resultado cambiaría con
+un entorno exclusivo; queda a decisión del usuario repetir la regresión.
+
 Corrida descartada (honesta): 09:04:55 a 09:08:55, HEAD 892c6de. fe-32 y fe-todas salieron con exit=1: error de compilación
 TS2339 "Property 'logout' does not exist on type 'AdminDashboardComponent'" en cerrar-sesion.caracterizacion.spec.ts:51 (U26 y
 U27, de LB-11). La causa era mía: al pasar el panel al marco compartido quité el constructor y logout() de
