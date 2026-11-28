@@ -935,9 +935,46 @@ body.ui-sin-scroll {
 /* Tarjetas de indicadores */
 .ui-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin: 0 0 32px;
+}
+
+/* Hasta 1200 px el contenido es angosto (con el menú lateral o en tableta): 2 + 2 y, en celular, una sola columna;
+   nunca 3 + 1 (la tarjeta de ingresos quedaba sola en otra fila) */
+@media (max-width: 1200px) {
+  .ui-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .ui-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* En tabletas y celulares, las tarjetas (Pacientes, Médicos y el resumen de Informes) no pasan de 768 px: con la
+   etiqueta a la izquierda y el valor a la derecha, más ancho cuesta leer cada fila */
+@media (max-width: 1200px) {
+  .ui-table-card--angosta {
+    max-width: 768px;
+  }
+}
+
+/* Los botones de acción de una fila de la tabla de escritorio no se apilan (a 1201-1300 px quedaban uno sobre otro). Sin
+   apilarse la tabla de 9 columnas necesita unos píxeles más de ancho: a 1201 px sobraban 4,5 px, así que en escritorio sus
+   celdas llevan un relleno lateral menor (en tarjetas, hasta 1200 px, el relleno es el de las tarjetas). */
+.ui-table--cards-amplio .ui-table__acciones {
+  flex-wrap: nowrap;
+}
+
+@media (min-width: 1201px) {
+  .ui-table--cards-amplio th,
+  .ui-table--cards-amplio td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
 }
 
 .ui-stat {
