@@ -11,7 +11,8 @@
 
   <!-- Modal de Edición -->
   <div class="modal-overlay ui-modal-overlay" *ngIf="modoEdicion" (click)="cancelarEdicion()">
-    <div class="modal-content ui-modal ui-modal--ancho" role="dialog" aria-modal="true" aria-labelledby="modal-editar-paciente-titulo" (click)="$event.stopPropagation()">
+    <div id="modal-editar-paciente" tabindex="-1" class="modal-content ui-modal ui-modal--ancho" role="dialog" aria-modal="true" aria-labelledby="modal-editar-paciente-titulo"
+         (click)="$event.stopPropagation()" (keydown.tab)="atraparTab($event)" (keydown.shift.tab)="atraparTab($event)">
       <div class="modal-header ui-modal__head">
         <h3 id="modal-editar-paciente-titulo">Editar Paciente</h3>
         <button type="button" class="close-btn ui-modal__close" aria-label="Cerrar" (click)="cancelarEdicion()">×</button>
@@ -63,7 +64,7 @@
   </div>
 
   <!-- Tabla de Pacientes -->
-  <div class="table-wrapper ui-table-card">
+  <div class="table-wrapper ui-table-card ui-table-card--angosta">
     <table class="pacientes-table ui-table ui-table--cards-amplio">
       <thead>
         <tr>

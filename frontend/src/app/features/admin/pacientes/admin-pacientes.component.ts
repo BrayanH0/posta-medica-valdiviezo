@@ -14,6 +14,7 @@ export class AdminPacientesComponent implements OnInit {
   pacientes: paciente[] = [];
   pacienteSeleccionado: paciente | null = null;
   modoEdicion = false;
+  private elementoOrigen: HTMLElement | null = null;
 
   constructor(private servicePaciente: ServicePaciente) {}
 
@@ -33,8 +34,30 @@ export class AdminPacientesComponent implements OnInit {
   }
 
   editarPaciente(paciente: paciente) {
+    // RFC-019 (Parte 4), solo presentación (AUD-DIS-05): el foco va al modal al abrirlo y vuelve al botón que lo abrió al cerrarlo
+    this.elementoOrigen = document.activeElement as HTMLElement | null;
     this.pacienteSeleccionado = { ...paciente };
     this.modoEdicion = true;
+    setTimeout(() => document.getElementById('modal-editar-paciente')?.focus());
+  }
+
+  /** Con el modal abierto, Tab y Mayús+Tab dan la vuelta dentro del modal: no se llega a los botones de la tabla de atrás. */
+  atraparTab(evento: Event) {
+    const e = evento as KeyboardEvent;
+    const modal = document.getElementById('modal-editar-paciente');
+    if (!modal) return;
+    const foco = Array.from(modal.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href]')).filter((el) => !(el as HTMLButtonElement).disabled);
+    if (foco.length === 0) return;
+    const primero = foco[0];
+    const ultimo = foco[foco.length - 1];
+    const activo = document.activeElement;
+    if (e.shiftKey && (activo === primero || activo === modal)) {
+      e.preventDefault();
+      ultimo.focus();
+    } else if (!e.shiftKey && activo === ultimo) {
+      e.preventDefault();
+      primero.focus();
+    }
   }
 
   guardarCambios() {
@@ -97,5 +120,8 @@ export class AdminPacientesComponent implements OnInit {
   cancelarEdicion() {
     this.pacienteSeleccionado = null;
     this.modoEdicion = false;
+    // Presentación: el foco vuelve al botón que abrió el modal (si la tabla se recargó y ya no existe, no pasa nada)
+    this.elementoOrigen?.focus();
+    this.elementoOrigen = null;
   }
 }
