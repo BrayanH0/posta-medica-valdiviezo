@@ -1,50 +1,62 @@
+<!-- RFC-019 (Parte 4): tarjetas de indicadores y tabla con el mismo estilo del resto de los paneles. Las clases stat-card.*
+     y stat-value se conservan (las pruebas leen `.stat-card.total .stat-value` y las otras tres). -->
 <div class="admin-reportes-container">
-  <h2>Reportes y Estadísticas</h2>
-  
-  <div class="table-actions">
-    <button class="btn-refresh" (click)="actualizarDatos()">🔄 Actualizar</button>
-  </div>
+  <header class="ui-page-head ui-page-head--row">
+    <div>
+      <h1 class="ui-page-title">Reportes y Estadísticas</h1>
+      <p class="ui-page-sub">Indicadores de las citas, actualizados cada 10 segundos.</p>
+    </div>
+    <button type="button" class="btn-refresh ui-btn ui-btn--secondary ui-btn--auto" (click)="actualizarDatos()">Actualizar</button>
+  </header>
 
   <!-- Tarjetas de Estadísticas Generales -->
-  <div class="stats-cards">
-    <div class="stat-card total">
-      <div class="stat-icon">📊</div>
+  <section class="stats-cards ui-stats" aria-label="Indicadores generales">
+    <div class="stat-card total ui-card ui-stat">
+      <span class="ui-stat__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7" /></svg>
+      </span>
       <div class="stat-info">
-        <h3>Total de Citas</h3>
-        <p class="stat-value">{{ estadisticas.totalCitas }}</p>
+        <h3 class="ui-stat__label">Total de Citas</h3>
+        <p class="stat-value ui-stat__value">{{ estadisticas.totalCitas }}</p>
       </div>
     </div>
-    
-    <div class="stat-card atendidas">
-      <div class="stat-icon">✅</div>
+
+    <div class="stat-card atendidas ui-card ui-stat ui-stat--ok">
+      <span class="ui-stat__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>
+      </span>
       <div class="stat-info">
-        <h3>Citas Atendidas</h3>
-        <p class="stat-value">{{ estadisticas.citasAtendidas }}</p>
+        <h3 class="ui-stat__label">Citas Atendidas</h3>
+        <p class="stat-value ui-stat__value">{{ estadisticas.citasAtendidas }}</p>
       </div>
     </div>
-    
-    <div class="stat-card canceladas">
-      <div class="stat-icon">❌</div>
+
+    <div class="stat-card canceladas ui-card ui-stat ui-stat--danger">
+      <span class="ui-stat__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" /><path d="M9 9l6 6M15 9l-6 6" /></svg>
+      </span>
       <div class="stat-info">
-        <h3>Citas Canceladas</h3>
-        <p class="stat-value">{{ estadisticas.citasCanceladas }}</p>
+        <h3 class="ui-stat__label">Citas Canceladas</h3>
+        <p class="stat-value ui-stat__value">{{ estadisticas.citasCanceladas }}</p>
       </div>
     </div>
-    
-    <div class="stat-card ingreso">
-      <div class="stat-icon">💰</div>
+
+    <div class="stat-card ingreso ui-card ui-stat">
+      <span class="ui-stat__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v10H4z" /><path d="M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" /></svg>
+      </span>
       <div class="stat-info">
-        <h3>Total de Ingreso</h3>
-        <p class="stat-value">S/ {{ estadisticas.totalIngresos | number:'1.2-2' }}</p>
+        <h3 class="ui-stat__label">Total de Ingreso</h3>
+        <p class="stat-value ui-stat__value">S/ {{ estadisticas.totalIngresos | number:'1.2-2' }}</p>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- Tabla por Especialidad -->
   <div class="especialidad-section">
-    <h3>Resumen (Últimas 5 citas por especialidad)</h3>
-    <div class="table-wrapper">
-      <table class="especialidad-table">
+    <h2 class="ui-section-title">Resumen (Últimas 5 citas por especialidad)</h2>
+    <div class="table-wrapper ui-table-card">
+      <table class="especialidad-table ui-table ui-table--cards">
         <thead>
           <tr>
             <th>Especialidad</th>
@@ -56,14 +68,14 @@
         </thead>
         <tbody>
           <tr *ngFor="let item of resumenCitas">
-            <td>{{ item.especialidad }}</td>
-            <td>{{ item.pacienteNombre }}</td>
-            <td>{{ item.medicoNombre }}</td>
-            <td>{{ item.fecha }}</td>
-            <td>{{ item.hora }}</td>
+            <td data-label="Especialidad">{{ item.especialidad }}</td>
+            <td data-label="Paciente">{{ item.pacienteNombre }}</td>
+            <td data-label="Médico">{{ item.medicoNombre }}</td>
+            <td data-label="Fecha">{{ item.fecha }}</td>
+            <td data-label="Hora">{{ item.hora }}</td>
           </tr>
           <tr *ngIf="resumenCitas.length === 0">
-            <td colspan="5" class="no-data">No hay datos disponibles</td>
+            <td colspan="5" class="no-data empty-message">No hay datos disponibles</td>
           </tr>
         </tbody>
       </table>
