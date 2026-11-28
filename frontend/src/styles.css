@@ -935,7 +935,7 @@ body.ui-sin-scroll {
 /* Tarjetas de indicadores */
 .ui-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 16px;
   margin: 0 0 32px;
 }
@@ -943,8 +943,12 @@ body.ui-sin-scroll {
 .ui-stat {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: 12px;
+  padding: 18px 16px;
+}
+
+.ui-stat > div {
+  min-width: 0;
 }
 
 .ui-stat__icon {
@@ -975,9 +979,11 @@ body.ui-sin-scroll {
   color: var(--text-2);
 }
 
+/* Sin saltos de línea: "S/ 1,135.00" se partía después de "S/" cuando la tarjeta era angosta */
 .ui-stat__value {
   margin: 0;
-  font-size: 26px;
+  white-space: nowrap;
+  font-size: 22px;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
