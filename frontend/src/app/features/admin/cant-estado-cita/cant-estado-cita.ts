@@ -84,16 +84,22 @@ export class CantEstadoCita implements OnInit, AfterViewInit {
         trigger: 'item',
         formatter: '{b}: {c} ({d}%)'
       },
+      // Leyenda abajo: a la izquierda se montaba sobre las etiquetas del pie en celular y tableta. En un lienzo angosto las
+      // etiquetas del pie se ocultan (la leyenda y el tooltip ya dan el nombre y el valor).
       legend: {
-        orient: 'vertical',
-        left: 'left',
+        orient: 'horizontal',
+        bottom: 0,
+        left: 'center',
         textStyle: { color: TEXTO_2 }
       },
       series: [
         {
           name: 'Citas',
           type: 'pie',
-          radius: '50%',
+          radius: dom.clientWidth < 600 ? '55%' : '50%',
+          center: ['50%', '47%'],
+          label: { show: dom.clientWidth >= 600, color: TEXTO_2 },
+          labelLine: { show: dom.clientWidth >= 600 },
           data: this.datosEstado.map(d => ({
             value: d.cantCita,
             name: d.estadoCita
@@ -131,8 +137,12 @@ export class CantEstadoCita implements OnInit, AfterViewInit {
       xAxis: {
         type: 'category',
         data: this.datosEspecialidad.map(d => d.especialidad),
-        ...EJE
+        ...EJE,
+        // Todas las especialidades a la vista: con interval 0 no se omite ninguna y, en un lienzo angosto, se rotan
+        axisLabel: { color: TEXTO_2, interval: 0, rotate: dom.clientWidth < 700 ? 35 : 0 }
       },
+      // En un lienzo angosto las etiquetas rotadas se salen por la izquierda ("Medicina General" quedaba cortada): más margen
+      grid: { top: 80, left: dom.clientWidth < 700 ? 56 : 16, right: 16, bottom: 16, containLabel: true },
       yAxis: {
         type: 'value',
         ...EJE
