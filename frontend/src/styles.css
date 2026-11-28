@@ -852,3 +852,209 @@ body.ui-sin-scroll {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Panel del administrador (RFC-019, Parte 4) ---------- */
+/* Tabla de muchas columnas (Pacientes del admin, 9): con el menú lateral visible (≥ 901 px) la tabla ya no cabe en
+   el contenido a partir de ~1200 px y la tarjeta (overflow: hidden) recortaba los botones de acción. Esta variante pasa a
+   tarjetas hasta 1200 px, con las mismas reglas de .ui-table--cards (que solo valen hasta 760 px). */
+@media (max-width: 1200px) {
+  .ui-table--cards-amplio thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ui-table--cards-amplio,
+  .ui-table--cards-amplio tbody {
+    display: block;
+  }
+
+  .ui-table--cards-amplio tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ui-table--cards-amplio tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ui-table--cards-amplio td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 16px;
+    text-align: right;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-table--cards-amplio td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-2);
+  }
+
+  .ui-table--cards-amplio td:not([data-label])::before,
+  .ui-table--cards-amplio td.empty-message::before {
+    content: none;
+  }
+
+  .ui-table--cards-amplio td.empty-message {
+    display: block;
+    text-align: center;
+  }
+
+  .ui-table--cards-amplio .ui-table__acciones {
+    justify-content: flex-end;
+  }
+}
+
+/* Formulario de un modal en dos columnas en pantalla ancha (una sola en celular) */
+.ui-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+@media (max-width: 520px) {
+  .ui-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tarjetas de indicadores */
+.ui-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 32px;
+}
+
+/* Hasta 1200 px el contenido es angosto (con el menú lateral o en tableta): 2 + 2 y, en celular, una sola columna;
+   nunca 3 + 1 (la tarjeta de ingresos quedaba sola en otra fila) */
+@media (max-width: 1200px) {
+  .ui-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .ui-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* En tabletas y celulares, las tarjetas (Pacientes, Médicos y el resumen de Informes) no pasan de 768 px: con la
+   etiqueta a la izquierda y el valor a la derecha, más ancho cuesta leer cada fila */
+@media (max-width: 1200px) {
+  .ui-table-card--angosta {
+    max-width: 768px;
+  }
+}
+
+/* Los botones de acción de una fila de la tabla de escritorio no se apilan (a 1201-1300 px quedaban uno sobre otro). Sin
+   apilarse la tabla de 9 columnas necesita unos píxeles más de ancho: a 1201 px sobraban 4,5 px, así que en escritorio sus
+   celdas llevan un relleno lateral menor (en tarjetas, hasta 1200 px, el relleno es el de las tarjetas). */
+.ui-table--cards-amplio .ui-table__acciones {
+  flex-wrap: nowrap;
+}
+
+@media (min-width: 1201px) {
+  .ui-table--cards-amplio th,
+  .ui-table--cards-amplio td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+.ui-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+}
+
+.ui-stat > div {
+  min-width: 0;
+}
+
+.ui-stat__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--primary);
+  background: var(--accent-soft);
+  border-radius: var(--radius-md);
+}
+
+.ui-stat--ok .ui-stat__icon {
+  color: #14532d;
+  background: #dcfce7;
+}
+
+.ui-stat--danger .ui-stat__icon {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.ui-stat__label {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* Sin saltos de línea: "S/ 1,135.00" se partía después de "S/" cuando la tarjeta era angosta */
+.ui-stat__value {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* Título de una sección dentro de una pantalla */
+.ui-section-title {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Tarjetas de los gráficos */
+.ui-chart-card {
+  margin: 0 0 20px;
+  padding: 20px 22px 12px;
+}
+
+.ui-chart-card .ui-section-title {
+  margin-bottom: 6px;
+}
+
+.ui-chart {
+  width: 100%;
+  height: 360px;
+}
+
+@media (max-width: 480px) {
+  .ui-chart {
+    height: 300px;
+  }
+  .ui-chart-card {
+    padding: 16px 14px 8px;
+  }
+}

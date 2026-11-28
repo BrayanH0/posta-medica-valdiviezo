@@ -1,35 +1,51 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 
+// RFC-019 (Parte 4): mismo estilo que el inicio del médico (clases ui-* de styles.css). Solo presentación: sin llamadas nuevas
+// a la API y sin estilos propios. El saludo usa el "userName" que el login ya guarda (no se guarda nada nuevo).
 @Component({
   selector: 'app-admin-inicio',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   template: `
-    <div class="welcome-container">
-      <div class="hero">
-        <h2>Bienvenido al Panel de Administración</h2>
-        <p class="subtitle">Sistema de Gestión de Posta Médica Valdiviezo</p>
+    <header class="ui-page-head ui-page-head--row">
+      <div>
+        <h1 class="ui-page-title">Hola, {{ nombre }}</h1>
+        <p class="ui-page-sub">Bienvenido al Panel de Administración. Sistema de Gestión de Posta Médica Valdiviezo.</p>
       </div>
+      <a routerLink="/admin/reportes" class="ui-btn ui-btn--primary ui-btn--auto">Ver informes</a>
+    </header>
 
-      <div class="quick-stats">
-         <div class="card">
-            <h3>Gestión</h3>
-            <p>Acceda a los módulos de Pacientes y Médicos para administrar el personal y usuarios.</p>
-         </div>
-         <div class="card">
-            <h3>Reportes</h3>
-            <p>Revise las estadísticas en tiempo real y el resumen de citas.</p>
-         </div>
+    <section class="ui-band" aria-labelledby="ai-band-title">
+      <div>
+        <p class="ui-band__eyebrow">Gestión</p>
+        <h2 id="ai-band-title" class="ui-band__title">Administre pacientes y médicos de la posta</h2>
+        <p class="ui-band__text">Acceda a los módulos de Pacientes y Médicos para administrar el personal y los usuarios.</p>
       </div>
-    </div>
-  `,
-  styles: [`
-    .welcome-container { padding: 2rem; }
-    .hero { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 3rem; border-radius: 10px; margin-bottom: 2rem; text-align: center; }
-    .subtitle { font-size: 1.2rem; opacity: 0.9; }
-    .quick-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
-    .card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-  `]
+      <a routerLink="/admin/pacientes" class="ui-band__link">Ver pacientes</a>
+    </section>
+
+    <section class="ui-shortcuts" aria-label="Accesos rápidos">
+      <a routerLink="/admin/pacientes" class="ui-card ui-shortcut">
+        <span class="ui-shortcut__title">Pacientes</span>
+        <span class="ui-shortcut__text">Consulte, edite o elimine los pacientes registrados.</span>
+      </a>
+      <a routerLink="/admin/medicos" class="ui-card ui-shortcut">
+        <span class="ui-shortcut__title">Médicos</span>
+        <span class="ui-shortcut__text">Revise los médicos, su CMP y su especialidad.</span>
+      </a>
+      <a routerLink="/admin/reportes" class="ui-card ui-shortcut">
+        <span class="ui-shortcut__title">Informes</span>
+        <span class="ui-shortcut__text">Revise las estadísticas en tiempo real y el resumen de citas.</span>
+      </a>
+      <a routerLink="/admin/cant-estado-cita" class="ui-card ui-shortcut">
+        <span class="ui-shortcut__title">Gráficos</span>
+        <span class="ui-shortcut__text">Citas por estado, por especialidad e ingresos mensuales.</span>
+      </a>
+    </section>
+  `
 })
-export class AdminInicioComponent { }
+export class AdminInicioComponent {
+  nombre: string = (localStorage.getItem('userName') || '').trim().split(/\s+/)[0] || 'administrador';
+}
