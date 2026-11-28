@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../../../core/services/auth';
 import { EnlacePanel, PanelLayoutComponent } from '../../../shared/panel-layout/panel-layout.component';
 
 const CALENDARIO = 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z';
@@ -15,8 +16,9 @@ export const ENLACES_ADMIN: EnlacePanel[] = [
   { ruta: '/admin/cant-estado-cita', texto: 'Gráficos', iconos: ['M5 20V10M12 20V4M19 20v-7'] }
 ];
 
-// RFC-019 (Parte 4): el panel del administrador usa el marco compartido (PanelLayoutComponent). El botón "Cerrar Sesión"
-// lo pinta el marco, que llama a AuthService.logout y vuelve a /login-selection, igual que antes.
+// RFC-019 (Parte 4): el panel del administrador usa el marco compartido (PanelLayoutComponent), que pinta el botón
+// "Cerrar Sesión" y hace lo mismo que `logout()` de abajo. Se conservan el constructor y `logout()` tal como estaban porque
+// las pruebas U26 y U27 (cerrar-sesion.caracterizacion.spec.ts, de LB-11) los usan: la API pública del componente no cambia.
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
@@ -25,4 +27,11 @@ export const ENLACES_ADMIN: EnlacePanel[] = [
 })
 export class AdminDashboardComponent {
   readonly enlaces = ENLACES_ADMIN;
+
+  constructor(private router: Router, private authService: AuthService) {}
+
+  logout() {
+    this.authService.logout();
+    this.router.navigate(['/login-selection']);
+  }
 }
