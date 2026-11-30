@@ -54,9 +54,15 @@ export class MedicoCitasPendientesComponent implements OnInit {
     if (this.procesando) return;
     this.selectedCita = null;
     this.actionType = null;
-    // Si la tabla se recargó y el botón ya no existe, el foco no se mueve
+    // Cerrando sin confirmar (Escape, "×" o "Volver") la tabla sigue igual y el botón existe. Tras confirmar o cancelar la tabla
+    // se vuelve a dibujar y ese botón ya no existe: allí el foco se lleva al aviso (`enfocarAviso`)
     this.elementoOrigen?.focus();
     this.elementoOrigen = null;
+  }
+
+  /** Lleva el foco a un aviso (el de confirmación o el de error) para que el lector de pantalla lo lea y el foco no se pierda en `body`. */
+  private enfocarAviso(id: string) {
+    setTimeout(() => document.getElementById(id)?.focus());
   }
 
   /** Con el modal abierto, Tab y Mayús+Tab dan la vuelta dentro del modal: no se llega a los botones de la tabla de atrás. */
@@ -65,7 +71,12 @@ export class MedicoCitasPendientesComponent implements OnInit {
     const modal = document.getElementById('modal-confirmar-cita');
     if (!modal) return;
     const foco = Array.from(modal.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href]')).filter((el) => !(el as HTMLButtonElement).disabled);
-    if (foco.length === 0) return;
+    // Mientras se guarda, todos los botones están deshabilitados: el foco se queda en el propio modal (no sale a la página de atrás)
+    if (foco.length === 0) {
+      e.preventDefault();
+      modal.focus();
+      return;
+    }
     const primero = foco[0];
     const ultimo = foco[foco.length - 1];
     const activo = document.activeElement;
@@ -89,18 +100,22 @@ export class MedicoCitasPendientesComponent implements OnInit {
     const idCita = this.selectedCita.idCita;
     const nuevoEstado = this.actionType === 'aceptar' ? 'Confirmada' : 'Cancelada';
     this.procesando = true;
+    // El botón que se pulsó (y todos los demás) queda deshabilitado y el navegador le quita el foco: se pasa al modal antes
+    document.getElementById('modal-confirmar-cita')?.focus();
     this.medicoService.updateCitaStatus(idCita, nuevoEstado).subscribe({
       next: () => {
         this.procesando = false;
         this.closeModal();
         this.mensaje = `Cita ${idCita} ${nuevoEstado === 'Confirmada' ? 'confirmada' : 'cancelada'}.`;
         this.cargarCitas();
+        this.enfocarAviso('aviso-cita');
       },
       error: () => {
         this.procesando = false;
         this.closeModal();
         this.citas = null;
         this.error = MENSAJE_SIN_CONEXION;
+        this.enfocarAviso('aviso-cita-error');
       }
     });
   }

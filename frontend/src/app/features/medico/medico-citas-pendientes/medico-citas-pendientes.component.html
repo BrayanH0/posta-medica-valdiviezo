@@ -4,10 +4,10 @@
         <p class="ui-page-sub">Acepte o cancele las citas que esperan su respuesta.</p>
     </header>
 
-    <div *ngIf="error" class="error-message ui-alert ui-alert--danger" role="alert">{{ error }}</div>
+    <div *ngIf="error" id="aviso-cita-error" tabindex="-1" class="error-message ui-alert ui-alert--danger" role="alert">{{ error }}</div>
 
     <div role="status" aria-live="polite">
-        <div *ngIf="mensaje" class="alert alert-success ui-alert ui-alert--success">{{ mensaje }}</div>
+        <div *ngIf="mensaje" id="aviso-cita" tabindex="-1" class="alert alert-success ui-alert ui-alert--success">{{ mensaje }}</div>
     </div>
 
     <div class="table-container ui-table-card" *ngIf="citas">
@@ -28,7 +28,7 @@
                     <td data-label="ID">{{ cita.idCita }}</td>
                     <td data-label="Paciente">{{ cita.pacienteNombres }} {{ cita.pacienteApellidos }}</td>
                     <td data-label="DNI">{{ cita.pacienteDni }}</td>
-                    <td data-label="Fecha">{{ cita.fecha }}</td>
+                    <td data-label="Fecha" class="ui-nowrap">{{ cita.fecha }}</td>
                     <td data-label="Hora">{{ cita.hora }}</td>
                     <td data-label="Motivo">{{ cita.motivo }}</td>
                     <td data-label="Acciones">

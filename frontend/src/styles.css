@@ -511,6 +511,11 @@ body {
   background: #8a2424;
 }
 
+/* Dato corto que no se parte en dos líneas (por ejemplo una fecha yyyy-MM-dd, que el navegador parte en los guiones) */
+.ui-nowrap {
+  white-space: nowrap;
+}
+
 @media (max-width: 760px) {
   .ui-table--cards thead {
     position: absolute;
