@@ -1,0 +1,17 @@
+Origen de las fuentes (RFC-019, Parte 5)
+
+Archivos: inter-latin.woff2 y inter-latin-ext.woff2 (fuente variable Inter, ejes de peso y de tamaño óptico; pesos 400 a 700 en styles.css).
+Licencia: SIL Open Font License 1.1 (OFL.txt, en esta carpeta). Autores: The Inter Project Authors (https://github.com/rsms/inter).
+
+Metadatos internos de los dos archivos (tabla "name" y "head", leídos el 2026-11-30):
+  - Familia: Inter. Nombre completo: Inter Regular. Id único: 4.001;RSMS;Inter-Regular.
+  - Versión: "Version 4.001;git-66647c0bb" (head.fontRevision 4.001).
+  - Copyright: "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)". Licencia: https://openfontlicense.org
+  - Fecha de creación de la fuente (head): 2024-05-24.
+
+Cómo se obtuvieron (dato del usuario, 2026-11-30): se descargaron con curl desde Google Fonts en la sesión de diseño de la Parte 5.
+Los metadatos de arriba NO prueban el origen (no dicen de qué servidor vienen). Sin registro de la URL exacta, de la fecha y hora de la
+descarga ni de un hash tomado en ese momento. Hash SHA-256 de los archivos tal como están en el repositorio:
+  inter-latin.woff2      3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
+  inter-latin-ext.woff2  34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956
+Los unicode-range de styles.css coinciden con los subconjuntos "latin" y "latin-ext" que entrega Google Fonts.

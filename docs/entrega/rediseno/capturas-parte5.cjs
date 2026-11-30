@@ -1,5 +1,6 @@
-// RFC-019, Parte 5: capturas con Inter local a 360, 768, 1280 y 1920 px (fase "despues"): login del paciente y, del médico, Inicio y los
-// dos modales abiertos con el foco puesto en el modal (se ve el aro de foco al abrirlo).
+// RFC-019, Parte 5: capturas con Inter local a 360, 768, 1280 y 1920 px (fase "despues"): login del paciente, "Inicio" del paciente
+// (con "Panel Paciente"), Citas Pendientes del médico (fecha en una línea) y los dos modales del médico abiertos con el foco puesto
+// en el modal (se ve el aro de foco al abrirlo).
 // Uso (con el backend en 8080 y el frontend en 4200): node docs/entrega/rediseno/capturas-parte5.cjs [carpeta_salida]
 // Entra con los médicos de los datos de ejemplo (docs/PRUEBAS.md). Guarda despues-parte5-<pantalla>-<ancho>.png.
 // No confirma ninguna cita: los modales solo se abren y se capturan.
@@ -30,6 +31,25 @@ async function captura(p, nombre, ancho) {
     await p.goto(`${FE}/login-paciente`, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
     await captura(p, 'login-paciente', w);
+    await p.close();
+
+    p = await b.newPage({ viewport: { width: w, height: h } });
+    await p.goto(`${FE}/login-paciente`);
+    await p.fill('input[name="dni"]', '12345678');
+    await p.fill('input[name="clave"]', '123456');
+    await p.click('button[type="submit"]');
+    await p.waitForURL(/welcome/);
+    await p.evaluate(() => document.fonts.ready);
+    await p.waitForTimeout(400);
+    await captura(p, 'inicio-paciente', w);
+    await p.close();
+
+    p = await b.newPage({ viewport: { width: w, height: h } });
+    await entrarMedico(p, '10000006');
+    await p.goto(`${FE}/medico-dashboard/citas-pendientes`);
+    await p.locator('td[data-label="Fecha"]').first().waitFor();
+    await p.waitForTimeout(400);
+    await captura(p, 'citas-pendientes', w);
     await p.close();
 
     p = await b.newPage({ viewport: { width: w, height: h } });
