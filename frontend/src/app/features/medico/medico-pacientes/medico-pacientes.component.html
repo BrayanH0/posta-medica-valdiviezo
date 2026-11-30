@@ -45,7 +45,8 @@
 
 <!-- Modal -->
 <div class="modal-overlay ui-modal-overlay" *ngIf="selectedPaciente">
-    <div class="modal-content ui-modal ui-modal--ancho" role="dialog" aria-modal="true" aria-labelledby="modal-paciente-titulo">
+    <div id="modal-resumen-paciente" tabindex="-1" class="modal-content ui-modal ui-modal--ancho" role="dialog" aria-modal="true" aria-labelledby="modal-paciente-titulo"
+         (keydown.tab)="atraparTab($event)" (keydown.shift.tab)="atraparTab($event)">
         <div class="modal-header ui-modal__head">
             <h3 id="modal-paciente-titulo">Resumen del Paciente</h3>
             <button class="close-btn ui-modal__close" aria-label="Cerrar" (click)="closeModal()">×</button>

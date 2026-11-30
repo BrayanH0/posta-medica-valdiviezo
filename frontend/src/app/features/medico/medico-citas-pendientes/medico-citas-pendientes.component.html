@@ -48,7 +48,8 @@
 
 <!-- Confirmation Modal -->
 <div class="modal-overlay ui-modal-overlay" *ngIf="selectedCita">
-    <div class="modal-content ui-modal" role="dialog" aria-modal="true" aria-labelledby="modal-cita-titulo">
+    <div id="modal-confirmar-cita" tabindex="-1" class="modal-content ui-modal" role="dialog" aria-modal="true" aria-labelledby="modal-cita-titulo"
+         (keydown.tab)="atraparTab($event)" (keydown.shift.tab)="atraparTab($event)">
         <div class="modal-header ui-modal__head" [ngClass]="{'header-accept': actionType === 'aceptar', 'header-cancel': actionType === 'cancelar'}">
             <h3 id="modal-cita-titulo">{{ actionType === 'aceptar' ? 'Aceptar Cita' : 'Cancelar Cita' }}</h3>
             <button class="close-btn ui-modal__close" aria-label="Cerrar" [disabled]="procesando" (click)="closeModal()">×</button>
