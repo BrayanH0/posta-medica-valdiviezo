@@ -1,1 +1,1085 @@
-/* You can add global styles to this file, and also import other style files */
+/* RFC-019: sistema de diseño "azul clínico".
+   Todas las pantallas leen estos valores; no se escriben colores sueltos en los componentes.
+   Las clases propias llevan el prefijo "ui-" para no chocar con Bootstrap ni con las clases que usan las pruebas. */
+
+/* RFC-019 (Parte 5): Inter se sirve desde el propio proyecto (frontend/public/fonts, licencia OFL en OFL.txt),
+   sin peticiones a Google Fonts. Es una fuente variable: un solo archivo por subconjunto cubre los pesos 400 a 700. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Marca */
+  --primary: #1e3a5f;
+  --primary-hover: #16304f;
+  --accent: #3b82c4;            /* foco, detalles y elementos que no son texto */
+  --accent-soft: #dbeafe;       /* ítem activo del menú, etiqueta "Confirmada" */
+  /* #3b82c4 sobre blanco da 4.06:1 y no alcanza para texto pequeño (AA pide 4.5:1).
+     Para enlaces y texto de acento se usa este tono más oscuro de la misma familia (5.4:1). */
+  --accent-text: #2b6cb0;
+
+  /* Superficies */
+  --bg: #f5f8fc;
+  --surface: #ffffff;
+  --border: #e1e9f3;
+  /* Borde de campos y controles: 3.23:1 sobre blanco y 3.03:1 sobre el fondo (WCAG 1.4.11).
+     --border (#e1e9f3) queda para separadores que no delimitan un control. */
+  --border-strong: #7d91ab;
+
+  /* Texto */
+  --text: #16283f;
+  --text-2: #4a5d75;
+  --text-3: #5f6f84;
+
+  /* Estados */
+  --danger: #a32d2d;
+  --danger-bg: #fcebeb;
+  --warn: #633806;
+  --warn-bg: #faeeda;
+
+  /* Forma */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+
+  --font: Inter, 'Segoe UI', Arial, sans-serif;
+}
+
+html {
+  font-family: var(--font);
+}
+
+body {
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Foco visible en todo lo que se puede accionar con el teclado (AUD-DIS-08) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Texto solo para lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Pantallas de acceso (dentro de app-auth-layout) ---------- */
+.auth-title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+@media (max-width: 480px) {
+  .auth-title {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 340px) {
+  .auth-title {
+    font-size: 20px;
+  }
+}
+
+/* En celular el subtítulo de un rol puede ocupar 2 líneas y el de otro 1: se reservan 2 para que el
+   primer campo arranque a la misma altura en los 3 logins (medido de 320 a 1000 px y en 1280/1920/2560). */
+@media (max-width: 520px) {
+  .auth-roles ~ .auth-subtitle { /* solo en los logins (los que tienen selector de rol) */
+    min-height: 3em;
+  }
+}
+
+.auth-subtitle {
+  margin: 0 0 28px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.auth-footer {
+  margin: 24px 0 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+/* Cola del formulario (enlace de ayuda y aviso de error). En pantalla ancha mide 0 de alto: el formulario se centra
+   en vertical solo con sus campos y el botón, y ni el enlace ni el aviso lo mueven al aparecer. Quedan justo debajo
+   del botón (enlace primero y aviso después). En celular (≤ 900 px) la cola entra en el flujo y el aviso va
+   pegado al botón, antes del enlace. */
+.auth-tail {
+  display: flex;
+  flex-direction: column;
+  height: 0;
+}
+
+.auth-tail .ui-alert {
+  margin: 16px 0 0;
+}
+
+@media (max-width: 900px) {
+  .auth-tail {
+    height: auto;
+  }
+
+  .auth-tail .ui-alert {
+    order: -1;
+    margin: 18px 0 0;
+  }
+}
+
+/* ---------- Formularios ---------- */
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.ui-label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ui-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.ui-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.ui-input::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+
+.ui-input:hover {
+  border-color: var(--text-3);
+}
+
+/* El contorno sólido de 3 px viene de la regla global :focus-visible, igual que en el resto de controles.
+   Aquí solo se oscurece el borde para marcar el campo activo. */
+.ui-input:focus-visible {
+  border-color: var(--primary);
+}
+
+/* Campo de contraseña con botón Mostrar/Ocultar dentro del campo */
+.ui-password {
+  position: relative;
+}
+
+.ui-password .ui-input {
+  padding-right: 96px;
+}
+
+.ui-password__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  min-height: 34px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.ui-password__toggle:hover {
+  background: var(--accent-soft);
+}
+
+/* ---------- Botones ---------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.ui-btn--primary {
+  width: 100%;
+  color: #ffffff;
+  background: var(--primary);
+}
+
+.ui-btn--primary:hover {
+  background: var(--primary-hover);
+}
+
+.ui-btn--secondary {
+  color: var(--primary);
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.ui-btn--secondary:hover {
+  background: var(--bg);
+  border-color: var(--primary);
+}
+
+.ui-link {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ui-link:hover {
+  color: var(--primary);
+}
+
+/* ---------- Avisos ---------- */
+.ui-alert {
+  display: block;
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.ui-alert--danger {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: #f1c9c9;
+}
+
+.ui-alert--success {
+  color: #14532d;
+  background: #dcfce7;
+  border-color: #bbf7d0;
+}
+
+.ui-alert--warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-color: #f0d9b0;
+}
+
+/* ---------- Inicio de un panel (RFC-019, Parte 3: antes vivía en welcome del paciente como wl-*; ahora lo comparten paciente y médico) ---------- */
+.ui-page-head--row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Franja azul con un mensaje y un enlace */
+.ui-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-bottom: 24px;
+  padding: 28px 32px;
+  color: #ffffff;
+  background: var(--primary);
+  border-radius: var(--radius-lg);
+}
+
+.ui-band > div {
+  flex: 1 1 360px;
+  max-width: 620px;
+}
+
+.ui-band__eyebrow {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #bcd3ee;
+}
+
+.ui-band__title {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.ui-band__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #d6e4f5;
+}
+
+.ui-band__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 10px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  background: #ffffff;
+  border-radius: var(--radius-md);
+}
+
+.ui-band__link:hover {
+  background: var(--accent-soft);
+}
+
+@media (max-width: 480px) {
+  .ui-band {
+    padding: 22px 20px;
+  }
+
+  .ui-band__title {
+    font-size: 19px;
+  }
+}
+
+/* Tarjetas de acceso rápido */
+.ui-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.ui-shortcut {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.ui-shortcut:hover {
+  background: var(--bg);
+  border-color: var(--accent);
+}
+
+.ui-shortcut__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ui-shortcut__text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* ---------- Tablas de los paneles (RFC-019, Parte 3) ----------
+   En escritorio es una tabla normal dentro de una tarjeta. En celular (≤ 760 px) cada fila pasa a ser una tarjeta con
+   "Etiqueta: valor" (la etiqueta sale del atributo data-label de cada celda): sin scroll lateral. La estructura sigue
+   siendo una tabla (table, thead, th, tr, td), así que lo que revisan las pruebas no cambia. */
+.ui-table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.ui-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ui-table tbody tr:hover {
+  background: var(--bg);
+}
+
+.ui-table .empty-message {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.ui-table__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Botones chicos y de acción (las clases btn-accept, btn-cancel y btn-resumen las usan las pruebas y se conservan) */
+.ui-btn--sm {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.ui-btn--success {
+  color: #ffffff;
+  background: #1f7a45;
+}
+
+.ui-btn--success:hover {
+  background: #186137;
+}
+
+.ui-btn--danger {
+  color: #ffffff;
+  background: var(--danger);
+}
+
+.ui-btn--danger:hover {
+  background: #8a2424;
+}
+
+/* Dato corto que no se parte en dos líneas (por ejemplo una fecha yyyy-MM-dd, que el navegador parte en los guiones) */
+.ui-nowrap {
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .ui-table--cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ui-table--cards,
+  .ui-table--cards tbody {
+    display: block;
+  }
+
+  .ui-table--cards tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ui-table--cards tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ui-table--cards td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 16px;
+    text-align: right;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-table--cards td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-2);
+  }
+
+  /* Sin etiqueta (por ejemplo el mensaje de "no hay citas"): ocupa todo el ancho y centrado */
+  .ui-table--cards td:not([data-label])::before,
+  .ui-table--cards td.empty-message::before {
+    content: none;
+  }
+
+  .ui-table--cards td.empty-message {
+    display: block;
+    text-align: center;
+  }
+
+  .ui-table--cards .ui-table__acciones {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- Ventanas modales de los paneles (RFC-019, Parte 3) ----------
+   Se usan junto a las clases que revisan las pruebas (modal-overlay, modal-content, modal-header, modal-body, modal-footer...),
+   que se conservan en las plantillas. */
+.ui-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(22, 40, 63, 0.55);
+}
+
+.ui-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 48px rgba(22, 40, 63, 0.28);
+}
+
+.ui-modal--ancho {
+  width: min(600px, 100%);
+}
+
+.ui-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ui-modal__head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ui-modal__head.header-accept {
+  background: #dcfce7;
+  border-bottom-color: #bbf7d0;
+}
+
+.ui-modal__head.header-accept h3 {
+  color: #14532d;
+}
+
+.ui-modal__head.header-cancel {
+  background: var(--danger-bg);
+  border-bottom-color: #f1c9c9;
+}
+
+.ui-modal__head.header-cancel h3 {
+  color: var(--danger);
+}
+
+.ui-modal__close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-2);
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ui-modal__close:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--bg);
+}
+
+.ui-modal__close:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ui-modal__body {
+  padding: 20px 22px;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.ui-modal__body p {
+  margin: 0 0 10px;
+}
+
+.ui-modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--border);
+}
+
+/* Resumen de una cita o de un paciente dentro de un modal */
+.ui-summary {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ui-summary p {
+  margin: 4px 0;
+  color: var(--text);
+}
+
+.ui-patient {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.ui-patient h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ui-patient p {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.ui-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ui-details p {
+  margin: 6px 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .ui-details {
+    grid-template-columns: 1fr;
+  }
+
+  .ui-modal__foot > button {
+    flex: 1 1 140px;
+  }
+}
+
+/* Con un cajón de menú abierto la página de atrás no se desplaza (conserva su posición). Reutilizable en otros paneles. */
+body.ui-sin-scroll {
+  overflow: hidden;
+}
+
+/* ---------- Pantallas internas (RFC-019, Parte 2: paciente) ---------- */
+.ui-page-head {
+  margin: 0 0 28px;
+}
+
+.ui-page-title {
+  margin: 0 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.ui-page-sub {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+@media (max-width: 480px) {
+  .ui-page-title {
+    font-size: 24px;
+  }
+}
+
+/* Tarjeta blanca con borde suave */
+.ui-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* Etiquetas de estado suaves (los pares de color cumplen AA) */
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.ui-badge--confirmada { color: #1e3a8a; background: var(--accent-soft); }
+.ui-badge--pendiente  { color: var(--warn); background: var(--warn-bg); }
+.ui-badge--atendida   { color: #14532d; background: #dcfce7; }
+.ui-badge--cancelada  { color: var(--danger); background: var(--danger-bg); }
+.ui-badge--neutra     { color: var(--text-2); background: var(--bg); border: 1px solid var(--border); }
+
+/* Botón principal que se ajusta a su texto (el .ui-btn--primary base ocupa todo el ancho) */
+.ui-btn--auto {
+  width: auto;
+}
+
+.ui-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ui-btn--ghost-danger {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: var(--danger);
+  background: transparent;
+  border-color: #e6bcbc;
+}
+
+.ui-btn--ghost-danger:hover {
+  background: var(--danger-bg);
+}
+
+/* Estado vacío */
+.ui-empty {
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.ui-empty p {
+  margin: 0 0 16px;
+  color: var(--text-2);
+}
+
+/* Sin botón debajo, el texto no deja un margen de más abajo (quedaba descentrado en vertical) */
+.ui-empty p:last-child {
+  margin-bottom: 0;
+}
+
+/* Lista de datos "Etiqueta: valor" */
+.ui-data {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.ui-data div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.ui-data dt {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ui-data dd {
+  margin: 0;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Panel del administrador (RFC-019, Parte 4) ---------- */
+/* Tabla de muchas columnas (Pacientes del admin, 9): con el menú lateral visible (≥ 901 px) la tabla ya no cabe en
+   el contenido a partir de ~1200 px y la tarjeta (overflow: hidden) recortaba los botones de acción. Esta variante pasa a
+   tarjetas hasta 1200 px, con las mismas reglas de .ui-table--cards (que solo valen hasta 760 px). */
+@media (max-width: 1200px) {
+  .ui-table--cards-amplio thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .ui-table--cards-amplio,
+  .ui-table--cards-amplio tbody {
+    display: block;
+  }
+
+  .ui-table--cards-amplio tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ui-table--cards-amplio tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .ui-table--cards-amplio td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 16px;
+    text-align: right;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-table--cards-amplio td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-2);
+  }
+
+  .ui-table--cards-amplio td:not([data-label])::before,
+  .ui-table--cards-amplio td.empty-message::before {
+    content: none;
+  }
+
+  .ui-table--cards-amplio td.empty-message {
+    display: block;
+    text-align: center;
+  }
+
+  .ui-table--cards-amplio .ui-table__acciones {
+    justify-content: flex-end;
+  }
+}
+
+/* Formulario de un modal en dos columnas en pantalla ancha (una sola en celular) */
+.ui-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+@media (max-width: 520px) {
+  .ui-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tarjetas de indicadores */
+.ui-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 32px;
+}
+
+/* Hasta 1200 px el contenido es angosto (con el menú lateral o en tableta): 2 + 2 y, en celular, una sola columna;
+   nunca 3 + 1 (la tarjeta de ingresos quedaba sola en otra fila) */
+@media (max-width: 1200px) {
+  .ui-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .ui-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* En tabletas y celulares, las tarjetas (Pacientes, Médicos y el resumen de Informes) no pasan de 768 px: con la
+   etiqueta a la izquierda y el valor a la derecha, más ancho cuesta leer cada fila */
+@media (max-width: 1200px) {
+  .ui-table-card--angosta {
+    max-width: 768px;
+  }
+}
+
+/* Los botones de acción de una fila de la tabla de escritorio no se apilan (a 1201-1300 px quedaban uno sobre otro). Sin
+   apilarse la tabla de 9 columnas necesita unos píxeles más de ancho: a 1201 px sobraban 4,5 px, así que en escritorio sus
+   celdas llevan un relleno lateral menor (en tarjetas, hasta 1200 px, el relleno es el de las tarjetas). */
+.ui-table--cards-amplio .ui-table__acciones {
+  flex-wrap: nowrap;
+}
+
+@media (min-width: 1201px) {
+  .ui-table--cards-amplio th,
+  .ui-table--cards-amplio td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+.ui-stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+}
+
+.ui-stat > div {
+  min-width: 0;
+}
+
+.ui-stat__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: var(--primary);
+  background: var(--accent-soft);
+  border-radius: var(--radius-md);
+}
+
+.ui-stat--ok .ui-stat__icon {
+  color: #14532d;
+  background: #dcfce7;
+}
+
+.ui-stat--danger .ui-stat__icon {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.ui-stat__label {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* Sin saltos de línea: "S/ 1,135.00" se partía después de "S/" cuando la tarjeta era angosta */
+.ui-stat__value {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* Título de una sección dentro de una pantalla */
+.ui-section-title {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Tarjetas de los gráficos */
+.ui-chart-card {
+  margin: 0 0 20px;
+  padding: 20px 22px 12px;
+}
+
+.ui-chart-card .ui-section-title {
+  margin-bottom: 6px;
+}
+
+.ui-chart {
+  width: 100%;
+  height: 360px;
+}
+
+@media (max-width: 480px) {
+  .ui-chart {
+    height: 300px;
+  }
+  .ui-chart-card {
+    padding: 16px 14px 8px;
+  }
+}

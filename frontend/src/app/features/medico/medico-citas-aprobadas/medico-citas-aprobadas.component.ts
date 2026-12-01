@@ -7,8 +7,7 @@ import { MedicoService, Cita, MENSAJE_SIN_CONEXION } from '../services/medico.se
   selector: 'app-medico-citas-aprobadas',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './medico-citas-aprobadas.component.html',
-  styleUrls: ['./medico-citas-aprobadas.component.css']
+  templateUrl: './medico-citas-aprobadas.component.html'
 })
 export class MedicoCitasAprobadasComponent implements OnInit {
   citas: Cita[] | null = null;

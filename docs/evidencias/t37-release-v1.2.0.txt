@@ -1,0 +1,72 @@
+TAREA 37 - RELEASE v1.2.0 (GitFlow), LB-12
+==========================================
+Fecha: 2026-11-30. Horas reales: `date`, `git log` y el resumen del runner (EC-19).
+Regla de esta evidencia: ningun token ni clave se escribe completo.
+
+0. Entorno y rama
+-----------------
+git fetch origin: develop 45e6eed..bcad6c5. git checkout develop; git pull -> bcad6c5 "Merge pull request #70 from BrayanH0/feature/rfc-019-cierre"
+(2026-11-30 19:14:58). git checkout -b release/1.2 (desde bcad6c5). Commits "Release v1.2.0: ..." sobre esa base.
+git log --oneline --no-merges v1.1.0..develop: 107 commits en total entre v1.1.0 y develop (incluidos merges).
+Fuera de RFC-019 y RFC-020 solo hay: CLAUDE.md y .claude/ (regla de taskkill, metodo de diseno), documentos de cierre de v1.1.0 y conteos de PR
+(PR #60 a #64), sin cambios de codigo de la aplicacion.
+Diferencias entre v1.1.0 y develop (git diff --stat v1.1.0..develop): 327 archivos; database/ sin cambios; backend/src/main: 1 archivo
+(ResumenMedico.java, RFC-020); backend/src/test: 1 archivo nuevo (ResumenMedicoIntegracionTest.java); frontend/package.json y pom.xml: solo versiones.
+Ninguna prueba de v1.1.0 modificada ni borrada:
+   git diff --name-status v1.1.0..HEAD -- '*.spec.ts' e2e backend/src/test | grep -v "^A"   -> vacio.
+Versiones antes del cambio: backend/pom.xml 1.1.0 ; frontend/package.json 1.1.0 (package-lock.json lineas 3 y 9: 1.1.0)
+
+1. Cambio de version (Edit), commit 1fa82f5
+-------------------------------------------
+backend/pom.xml            linea 17: <version>1.1.0</version> -> <version>1.2.0</version>
+frontend/package.json      linea 3:  "version": "1.1.0" -> "1.2.0"
+frontend/package-lock.json lineas 3 y 9: "version": "1.1.0" -> "1.2.0" (solo la raiz; ninguna dependencia)
+git status --short antes del commit: M backend/pom.xml, M frontend/package-lock.json, M frontend/package.json. Commit 1fa82f5 "Release v1.2.0: ...".
+
+2. Regresion completa aislada sobre release/1.2 (HEAD 1fa82f5, 0 cambios sin commit)
+-------------------------------------------------------------------------------------
+Antes: puertos 8080 y 4200 libres (netstat sin LISTENING). Comando: node e2e/bateria/correr.cjs <carpeta fuera del repo>
+(corrida-2026-11-30-release-1.2). resumen.txt:
+[19:23:45] rama release/1.2, HEAD 1fa82f5, cambios sin commit: 0
+[19:23:55] fin ng-build exit=0
+[19:24:02] fin fe-32 exit=0       TOTAL: 32 SUCCESS
+[19:24:10] fin fe-todas exit=0    TOTAL: 101 SUCCESS
+[19:24:30] fin mvn-test exit=0    Tests run: 99, Failures: 0, Errors: 0, Skipped: 0
+[19:24:30] backend arrancado (pid 27984) y frontend arrancado (pid 19588); BD recargada antes de cada fase (citas=21)
+[19:26:25] fin playwright exit=0  99 passed (1.7m), con --workers=1
+[19:27:56] fin bateria-on exit=0
+[19:27:56] backend detenido (pid 27984)
+[19:28:18] fin bateria-off exit=0
+[19:28:19] frontend detenido (pid 19588); BD recargada al terminar (citas=21)
+Sin "already in use" en backend.log ni frontend.log.
+ng build (configuracion por defecto = production): exit 0. Advertencias de siempre: bundle initial excede el presupuesto (total 835.52 kB; en v1.1.0
+eran 809.95 kB: +25.57 kB por el sistema de diseno) y Module 'jquery' no es ESM (legacy/detalle-medico).
+Bateria P01-P28: bateria.txt 145 lineas y bateria-apagado.txt 5 lineas (sin las "# hora"); "P28 17/17 como se esperaba"; P04 200 con
+[{"id_especialidad":1,"cantidad_medicos":3},...] (ya no 500); P05-P07 entran; P08 "Credenciales invalidas"; P12 alerta "Cita registrada con
+exito"; P13 409; P16 3 tarjetas; P21 y P22 con el texto completo del modal de siempre; P23 API = BD; apagado: P11 "No se pudo conectar con el
+servidor. Intente nuevamente." en las 4 pantallas (filas:0 tabla:0) y P18 net::ERR_CONNECTION_REFUSED.
+DIFF REAL contra la corrida final de la Parte 5 (HEAD b12b0af, corrida-2026-11-30-parte5-3): bateria.txt y bateria-apagado.txt identicos (diff
+vacio, sin las lineas "# hora"). Tokens completos en la salida: grep "eyJ[A-Za-z0-9_-]{20,}" -> 0.
+Resultado: P01-P28 28 PASA / 0 FALLA (en LB-11: 27 PASA / 1 FALLA; P04 pasa desde RFC-020).
+Limite: no hay diff archivo contra archivo con la corrida de LB-11 (t27); P04 difiere a proposito (500 -> 200) y el resto se comparo en la
+Parte 5 con la Parte 4 y de ahi con LB-11 solo por conteo de lineas y lineas clave. Sin registro de una comparacion linea a linea contra LB-11.
+
+3. Empaquetado con la version nueva
+-----------------------------------
+19:28:36, backend: ./mvnw.cmd -q -DskipTests package -> exit 0 (sin ejecutar las pruebas; estas ya corrieron arriba). Genera
+target/backend-1.2.0.jar (junto a los jar anteriores 0.0.1-SNAPSHOT y 1.1.0 que ya estaban, no versionados). git status --short: 0 cambios.
+
+4. Estados de las RFC (comprobados con gh, 2026-11-30)
+------------------------------------------------------
+PR #65 1b8f95b 2026-11-24T02:36:32Z (RFC-019 P1) ; #66 ba2f0d6 2026-11-27T01:42:42Z (P2) ; #67 6109185 2026-11-27T02:39:17Z (RFC-020) ;
+#68 59fffde 2026-11-28T13:49:51Z (P3) ; #69 45e6eed 2026-11-28T15:01:39Z (P4) ; #70 bcad6c5 2026-12-01T00:14:58Z (P5). (Horas en UTC.)
+Issue #5 (H-005): OPEN. Release v1.1.0 (gh release list): Latest, tag v1.1.0, 2026-11-12T21:13:25Z. Issue #47 (H-047) sigue OPEN.
+git log --all -i --grep=revert -> 0 commits (ningun back-out usado en RFC-019 ni RFC-020).
+Contrastes del sistema de diseno (formula WCAG sobre los colores de styles.css, calculados el 2026-11-30): primario 11.50:1, exito 5.35:1,
+peligro 7.07:1, enlace 5.09:1, texto tenue 5.13:1, aviso 8.72:1, peligro sobre su fondo 6.13:1 (ver RFC-019, AUD-DIS-03).
+
+5. Limites y lo que no se hizo
+------------------------------
+- Sin push, merge ni tags: los hace el usuario. Sin registro del merge a master, del tag LB-12 / v1.2.0, del GitHub Release ni del PR a develop.
+- No se corrio la bateria sobre el tag LB-12 (no existe todavia); la columna LB-12 de la tabla de PRUEBAS.md queda para despues del tag.
+- Solo se probo en Chromium (Playwright). Despliegue real en Vercel: sin registro.

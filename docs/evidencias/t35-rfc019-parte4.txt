@@ -1,0 +1,67 @@
+Tarea 35: RFC-019, Parte 4 (panel del administrador). Rama feature/rfc-019-admin. Corrida de la regresión completa con
+e2e/bateria/correr.cjs (BD recargada antes de cada fase y al final). Horas reales del resumen.txt de la corrida.
+
+Corrida final: HEAD 2863508, 0 cambios sin commit, 09:17:59 a 09:21:57 (carpeta fuera del repositorio: corrida-2026-11-28-admin-3).
+[09:18:09] fin ng-build exit=0
+[09:18:15] fin fe-32 exit=0       Chrome Headless: Executed 32 of 32 SUCCESS
+[09:18:24] fin fe-todas exit=0    Chrome Headless: Executed 89 of 89 SUCCESS   (87 de la línea base + U114 y U115)
+[09:18:45] fin mvn-test exit=0    Tests run: 99, Failures: 0, Errors: 0, Skipped: 0   (sin cambios de backend)
+[09:20:08] fin playwright exit=0  74 passed (1.3m), con --workers=1 y la BD recargada   (61 de la línea base + 13 de E11)
+[09:21:39] fin bateria-on exit=0
+[09:21:56] fin bateria-off exit=0
+Batería P01-P28: bateria.txt con 145 líneas y bateria-apagado.txt con 5 líneas (sin las líneas "# hora"), como en la
+corrida de la Parte 3; "P28 17/17 como se esperaba"; P05-P07 entran, P08 con el mensaje de siempre, P21 y P22 con el texto
+completo del modal, P11 y P18 con el backend apagado y P16 con 3 tarjetas. Resultado: P01-P28 28 de 28, igual que la línea base.
+LÍMITE: no se pudo hacer "diff" contra la corrida de la Parte 3 porque sus archivos estaban fuera del repositorio y ya no
+existen; se comparó el número de líneas y el contenido de las líneas de P05-P08, P11, P16, P18, P21 y P22 a mano. Las tres
+corridas de esta sesión (admin, admin-2 y admin-3) dan el mismo bateria.txt y el mismo bateria-apagado.txt (diff vacío).
+
+ADVERTENCIA (09:24): otra sesión de Claude comparte el repositorio y los puertos 8080 y 4200. En las corridas admin-2 y admin-3
+los servidores de correr.cjs no pudieron abrir sus puertos (backend.log: "Port 8080 was already in use"; frontend.log:
+"Port 4200 is already in use"); Playwright y la batería corrieron contra los servidores de la otra sesión (mismo árbol de
+trabajo y mismo backend, sin cambios de backend en esta parte) y la BD fue compartida. Los resultados se anotan como están,
+pero NO son de servidores recién arrancados. Además, esta sesión detuvo por error servidores de la otra a las 09:17
+(PID 2524 y 5800). Ver docs/BITACORA.md, entrada del 2026-11-28 08:49-09:22. Sin registro de si el resultado cambiaría con
+un entorno exclusivo; queda a decisión del usuario repetir la regresión.
+
+Corrida descartada (honesta): 09:04:55 a 09:08:55, HEAD 892c6de. fe-32 y fe-todas salieron con exit=1: error de compilación
+TS2339 "Property 'logout' does not exist on type 'AdminDashboardComponent'" en cerrar-sesion.caracterizacion.spec.ts:51 (U26 y
+U27, de LB-11). La causa era mía: al pasar el panel al marco compartido quité el constructor y logout() de
+AdminDashboardComponent. Se restauraron (commit 3f02fe5) sin tocar la prueba. Playwright (74/74), mvn (99/99) y la batería
+de esa corrida sí pasaron, pero la regresión no se da por válida hasta la corrida siguiente (09:09:31 a 09:13:34, HEAD 3f02fe5:
+32/32, 89/89, 99/99, 74/74, batería igual).
+Segunda corrida válida (admin-2) y tercera (admin-3): la tercera se repitió porque, al revisar las capturas, "S/ 1,135.00" se
+partía en dos líneas en la tarjeta de ingresos a 1280 px; se corrigió solo con CSS (commit del valor sin saltos de línea).
+
+Defecto encontrado por E11 durante el diseño (corregido antes de la corrida válida): a 768 px la tabla de Pacientes (9
+columnas) con el menú lateral ya visible dejaba fuera de la pantalla el botón "Editar" (borde derecho a 821 px con ventana de
+768). Se midió el recorte de .ui-table-card en 360, 768, 901, 1000, 1100, 1200, 1201, 1280 y 1920 px: Médicos recortaba 82 px
+a 901 px. Se agregó la variante .ui-table--cards-amplio (tarjetas hasta 1200 px) a Pacientes y Médicos.
+
+Capturas: docs/entrega/rediseno/despues-admin-*.png (26, a 360, 768, 1280 y 1920 px; inicio, pacientes, médicos, informes,
+gráficos, modal de edición y menú en celular). No hay capturas "antes" del administrador: Sin registro.
+
+CORRIDA AISLADA FINAL (después de las correcciones de la revisión; reemplaza a las corridas admin-2 y admin-3):
+Antes de empezar se comprobó que 8080 y 4200 estuvieran libres. Estaban ocupados por el backend PID 5820 (hijo de java 10504) y
+`ng serve` PID 23460 (hijo de cmd 2944), de la conversación anterior del usuario (arrancados a las 09:18); el usuario autorizó
+detenerlos (09:47) y se detuvieron con taskkill /PID 5820 /T /F y /PID 23460 /T /F (10504 y 2944 ya no existían).
+HEAD c591afb, 0 cambios sin commit, 09:47:08 a 09:51:33 (carpeta fuera del repositorio: corrida-2026-11-28-admin-4).
+[09:47:16] fin ng-build exit=0
+[09:47:22] fin fe-32 exit=0       Chrome Headless: Executed 32 of 32 SUCCESS
+[09:47:29] fin fe-todas exit=0    Chrome Headless: Executed 92 of 92 SUCCESS   (89 + U116 a U118)
+[09:47:49] fin mvn-test exit=0    Tests run: 99, Failures: 0, Errors: 0, Skipped: 0
+[09:49:38] fin playwright exit=0  93 passed (1.6m), con --workers=1   (74 + 19 de E12)
+[09:51:09] fin bateria-on exit=0
+[09:51:32] fin bateria-off exit=0
+Servidores propios: backend pid 4436 y frontend pid 13956 abrieron sus puertos (sin "already in use" en los registros) y los
+detuvo el script. P28 "17/17 como se esperaba"; bateria.txt igual a la de las corridas anteriores (145 líneas, diff vacío);
+bateria-apagado.txt (5 líneas) DIFIERE de admin-2 y admin-3, y es lo correcto: con el backend de verdad apagado, P11 muestra
+"No se pudo conectar con el servidor. Intente nuevamente." en las 4 pantallas (filas:0 tabla:0) y P18 da net::ERR_CONNECTION_REFUSED
+y vuelve a /login-paciente con ese mismo mensaje; en admin-2 y admin-3 el backend "apagado" seguía respondiendo (era el de la otra
+sesión) y P18 dio 200 POST /login. Es decir, las dos corridas anteriores NO eran válidas para P11 y P18. No hay diff contra la
+corrida de la Parte 3 (sus archivos ya no existen): Sin registro de cómo se veían allí esas 5 líneas; el texto y el comportamiento
+de hoy son los de PRUEBAS.md para P11 y P18. Resultado: P01-P28 28 de 28.
+Capturas rehechas con las correcciones: docs/entrega/rediseno/despues-admin-*.png (26, 09:57).
+
+git diff develop --stat: solo frontend (components del admin, styles.css), pruebas nuevas, capturas, CLAUDE.md y docs; sin
+backend ni BD.

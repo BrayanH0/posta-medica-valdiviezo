@@ -1,61 +1,71 @@
+<!-- RFC-019 (Parte 4): mismo estilo que Pacientes del médico. Tabla en escritorio y una tarjeta por paciente en celular
+     (ui-table--cards), con los mismos campos de la tabla; los botones de acción siempre están a la vista. -->
 <div class="admin-pacientes-container">
-  <h2>Gestión de Pacientes</h2>
-  
-  <div class="table-actions">
-    <button class="btn-refresh" (click)="cargarPacientes()">🔄 Actualizar</button>
-  </div>
+  <header class="ui-page-head ui-page-head--row">
+    <div>
+      <h1 class="ui-page-title">Gestión de Pacientes</h1>
+      <p class="ui-page-sub">Consulte, edite o elimine los pacientes registrados.</p>
+    </div>
+    <button type="button" class="btn-refresh ui-btn ui-btn--secondary ui-btn--auto" (click)="cargarPacientes()">Actualizar</button>
+  </header>
 
   <!-- Modal de Edición -->
-  <div class="modal-overlay" *ngIf="modoEdicion" (click)="cancelarEdicion()">
-    <div class="modal-content" (click)="$event.stopPropagation()">
-      <h3>Editar Paciente</h3>
+  <div class="modal-overlay ui-modal-overlay" *ngIf="modoEdicion" (click)="cancelarEdicion()">
+    <div id="modal-editar-paciente" tabindex="-1" class="modal-content ui-modal ui-modal--ancho" role="dialog" aria-modal="true" aria-labelledby="modal-editar-paciente-titulo"
+         (click)="$event.stopPropagation()" (keydown.tab)="atraparTab($event)" (keydown.shift.tab)="atraparTab($event)">
+      <div class="modal-header ui-modal__head">
+        <h3 id="modal-editar-paciente-titulo">Editar Paciente</h3>
+        <button type="button" class="close-btn ui-modal__close" aria-label="Cerrar" (click)="cancelarEdicion()">×</button>
+      </div>
       <form *ngIf="pacienteSeleccionado" (ngSubmit)="guardarCambios()">
-        <div class="form-group">
-          <label>Nombres:</label>
-          <input type="text" [(ngModel)]="pacienteSeleccionado.nombres" name="nombres" required>
+        <div class="modal-body ui-modal__body ui-form-grid">
+          <div class="form-group ui-field">
+            <label class="ui-label" for="ep-nombres">Nombres:</label>
+            <input id="ep-nombres" class="ui-input" type="text" [(ngModel)]="pacienteSeleccionado.nombres" name="nombres" required>
+          </div>
+          <div class="form-group ui-field">
+            <label class="ui-label" for="ep-apellidos">Apellidos:</label>
+            <input id="ep-apellidos" class="ui-input" type="text" [(ngModel)]="pacienteSeleccionado.apellidos" name="apellidos" required>
+          </div>
+          <div class="form-group ui-field">
+            <label class="ui-label" for="ep-dni">DNI:</label>
+            <input id="ep-dni" class="ui-input" type="text" [(ngModel)]="pacienteSeleccionado.dni" name="dni" required>
+          </div>
+          <div class="form-group ui-field">
+            <label class="ui-label" for="ep-fecha">Fecha de Nacimiento:</label>
+            <input id="ep-fecha" class="ui-input" type="date" [(ngModel)]="pacienteSeleccionado.fecha_nacimiento" name="fecha_nacimiento" required>
+          </div>
+          <div class="form-group ui-field">
+            <label class="ui-label" for="ep-sexo">Sexo:</label>
+            <select id="ep-sexo" class="ui-input" [(ngModel)]="pacienteSeleccionado.sexo" name="sexo" required>
+              <option value="M">Masculino</option>
+              <option value="F">Femenino</option>
+            </select>
+          </div>
+          <div class="form-group ui-field">
+            <label class="ui-label" for="ep-telefono">Teléfono:</label>
+            <input id="ep-telefono" class="ui-input" type="text" [(ngModel)]="pacienteSeleccionado.telefono" name="telefono">
+          </div>
+          <div class="form-group ui-field">
+            <label class="ui-label" for="ep-estado">Estado:</label>
+            <input id="ep-estado" class="ui-input" type="number" [(ngModel)]="pacienteSeleccionado.id_estado_paciente" name="estado" required>
+          </div>
+          <div class="form-group ui-field">
+            <label class="ui-label" for="ep-ubigeo">Ubigeo:</label>
+            <input id="ep-ubigeo" class="ui-input" type="number" [(ngModel)]="pacienteSeleccionado.id_ubigeo" name="ubigeo" required>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Apellidos:</label>
-          <input type="text" [(ngModel)]="pacienteSeleccionado.apellidos" name="apellidos" required>
-        </div>
-        <div class="form-group">
-          <label>DNI:</label>
-          <input type="text" [(ngModel)]="pacienteSeleccionado.dni" name="dni" required>
-        </div>
-        <div class="form-group">
-          <label>Fecha de Nacimiento:</label>
-          <input type="date" [(ngModel)]="pacienteSeleccionado.fecha_nacimiento" name="fecha_nacimiento" required>
-        </div>
-        <div class="form-group">
-          <label>Sexo:</label>
-          <select [(ngModel)]="pacienteSeleccionado.sexo" name="sexo" required>
-            <option value="M">Masculino</option>
-            <option value="F">Femenino</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Teléfono:</label>
-          <input type="text" [(ngModel)]="pacienteSeleccionado.telefono" name="telefono">
-        </div>
-        <div class="form-group">
-          <label>Estado:</label>
-          <input type="number" [(ngModel)]="pacienteSeleccionado.id_estado_paciente" name="estado" required>
-        </div>
-        <div class="form-group">
-          <label>Ubigeo:</label>
-          <input type="number" [(ngModel)]="pacienteSeleccionado.id_ubigeo" name="ubigeo" required>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn-save">Guardar</button>
-          <button type="button" class="btn-cancel" (click)="cancelarEdicion()">Cancelar</button>
+        <div class="form-actions modal-footer ui-modal__foot">
+          <button type="button" class="btn-cancel ui-btn ui-btn--secondary ui-btn--auto" (click)="cancelarEdicion()">Cancelar</button>
+          <button type="submit" class="btn-save ui-btn ui-btn--primary ui-btn--auto">Guardar</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Tabla de Pacientes -->
-  <div class="table-wrapper">
-    <table class="pacientes-table">
+  <div class="table-wrapper ui-table-card ui-table-card--angosta">
+    <table class="pacientes-table ui-table ui-table--cards-amplio">
       <thead>
         <tr>
           <th>ID</th>
@@ -71,21 +81,23 @@
       </thead>
       <tbody>
         <tr *ngFor="let paciente of pacientes">
-          <td>{{ paciente.idPaciente }}</td>
-          <td>{{ paciente.nombres }}</td>
-          <td>{{ paciente.apellidos }}</td>
-          <td>{{ paciente.dni }}</td>
-          <td>{{ paciente.fecha_nacimiento }}</td>
-          <td>{{ paciente.sexo }}</td>
-          <td>{{ paciente.id_estado_paciente }}</td>
-          <td>{{ paciente.id_ubigeo }}</td>
-          <td class="actions">
-            <button class="btn-edit" (click)="editarPaciente(paciente)">✏️ Editar</button>
-            <button class="btn-delete" (click)="eliminarPaciente(paciente.idPaciente)">🗑️ Eliminar</button>
+          <td data-label="ID">{{ paciente.idPaciente }}</td>
+          <td data-label="Nombres">{{ paciente.nombres }}</td>
+          <td data-label="Apellidos">{{ paciente.apellidos }}</td>
+          <td data-label="DNI">{{ paciente.dni }}</td>
+          <td data-label="Fecha Nacimiento">{{ paciente.fecha_nacimiento }}</td>
+          <td data-label="Sexo">{{ paciente.sexo }}</td>
+          <td data-label="Estado">{{ paciente.id_estado_paciente }}</td>
+          <td data-label="Ubigeo">{{ paciente.id_ubigeo }}</td>
+          <td data-label="Acciones" class="actions">
+            <div class="ui-table__acciones">
+              <button type="button" class="btn-edit ui-btn ui-btn--secondary ui-btn--sm" (click)="editarPaciente(paciente)">Editar</button>
+              <button type="button" class="btn-delete ui-btn ui-btn--danger ui-btn--sm" (click)="eliminarPaciente(paciente.idPaciente)">Eliminar</button>
+            </div>
           </td>
         </tr>
         <tr *ngIf="pacientes.length === 0">
-          <td colspan="9" class="no-data">No hay pacientes registrados</td>
+          <td colspan="9" class="no-data empty-message">No hay pacientes registrados</td>
         </tr>
       </tbody>
     </table>

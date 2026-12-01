@@ -6,8 +6,7 @@ import { MedicoService, Cita, MENSAJE_SIN_CONEXION } from '../services/medico.se
   selector: 'app-medico-citas-canceladas',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './medico-citas-canceladas.component.html',
-  styleUrls: ['./medico-citas-canceladas.component.css']
+  templateUrl: './medico-citas-canceladas.component.html'
 })
 export class MedicoCitasCanceladasComponent implements OnInit {
   citas: Cita[] | null = null;

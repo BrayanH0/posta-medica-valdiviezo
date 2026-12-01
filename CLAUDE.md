@@ -35,6 +35,18 @@
   cualquier cosa que el usuario deba saber. El reporte del chat es
   solo un resumen de lo que ya está en el repositorio.
 
+## Servidores y procesos
+- Al terminar cada sesión, dile al usuario qué servidores (backend, `ng serve`
+  u otros) quedaron encendidos y con qué PID, y cuáles dejaste apagados.
+  Si no arrancaste ninguno, dilo también.
+- `.claude/settings.json` permite, sin preguntar, solo la forma exacta
+  `taskkill /PID <número> /T /F` (en PowerShell y en Bash). El permiso es por
+  PID: no uses `/IM`, no mates procesos por nombre, no agregues otros
+  argumentos ni encadenes comandos, y antes de detener uno comprueba qué es
+  (puerto y nombre del proceso). Limitación conocida: la regla usa `*` para el
+  número, así que el control de que sea un solo PID depende de esta regla de
+  trabajo y no solo de la configuración.
+
 ## Pruebas
 - Cada cambio se valida con la batería completa de docs/PRUEBAS.md
   contra la línea base anterior (prueba de regresión).
@@ -48,6 +60,24 @@
 - No toques código fuera del alcance de la tarea. Si ves otro
   problema, regístralo en docs/HALLAZGOS.md y sigue.
 - Cada línea base lleva un tag anotado de Git (LB-n).
+
+## Método de trabajo para cambios de diseño
+Aplica a cada parte del rediseño RFC-019 (y a cualquier cambio de diseño parecido):
+1. **Preparación:** `git checkout develop`, `git pull` y rama `feature/rfc-019-<parte>`. Antes de tocar nada, lista todas
+   las rutas que vas a modificar para que el usuario las apruebe en bloque, y espera su OK. Si la lista incluye un cambio
+   delicado (por ejemplo, los colores de ECharts), se aprueba aparte y se avisa cuando se toque.
+2. **Modo diseño:** levanta el backend y `ng serve`, haz los cambios y avisa la URL y el usuario de prueba para que el
+   usuario revise en vivo. Sin commits ni pruebas en cada retoque; el usuario pide ajustes hasta quedar conforme.
+3. **Modo cierre** (solo cuando el usuario diga "cierra"): commits "RFC-019: ...", RFC-019 y bitácora, regresión completa
+   (`ng build`, frontend, `mvn test`, Playwright con `--workers=1` y batería P01-P28 con la BD recargada), capturas a 360,
+   768, 1280 y 1920 px y UNA llamada a `revisor-rediseno`. No corrijas lo que el revisor observe: muestra sus
+   observaciones con tu recomendación y espera. Apaga los servidores que arranques.
+4. **Alcance:** solo diseño (HTML, CSS y TypeScript mínimo de presentación). No se cambian servicios, llamadas a la API,
+   validaciones, lógica, backend, BD ni datos de prueba; no se muestran más datos personales de los que ya se muestran;
+   se respeta todo lo PROTEGIDO de `docs/rfc/RFC-019.md`; no se modifican pruebas existentes (las pruebas nuevas de la RFC
+   solo si es imprescindible, avisando).
+5. **Reportes cortos.** En el cierre: pruebas, observaciones del revisor y los comandos de push y PR completos, cada uno
+   en su propio bloque.
 
 ## Hooks activos
 Configurados a nivel de proyecto en `.claude/settings.json`; los scripts

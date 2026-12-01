@@ -7,8 +7,7 @@ import { Subscription, interval, startWith, switchMap } from 'rxjs';
   selector: 'app-admin-reportes',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './admin-reportes.component.html',
-  styleUrls: ['./admin-reportes.component.css']
+  templateUrl: './admin-reportes.component.html'
 })
 export class AdminReportesComponent implements OnInit, OnDestroy {
   estadisticas: any = {
