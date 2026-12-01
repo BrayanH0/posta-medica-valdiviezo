@@ -137,6 +137,24 @@ Cada hallazgo tiene un issue en `BrayanH0/posta-medica-valdiviezo` con el mismo 
 | H-046 | [#46](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/46) | Cerrado (2026-11-12 16:10, PR #59) | alta, mejora |
 | H-047 | [#47](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/47) | Abierto | bug, alta |
 | H-048 | [**#54**](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/54) (el número **no** coincide con el del hallazgo) | Cerrado (2026-11-12 16:10, PR #59) | bug, media |
+| H-049 | [#74](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/74) | Abierto (lo cierra el PR del hotfix) | bug, critica |
+| H-050 | [#75](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/75) | Abierto (lo cierra el PR del hotfix) | bug, alta |
+| H-051 | [#76](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/76) | Abierto (lo cierra el PR del hotfix) | bug, alta |
+| H-052 | [#77](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/77) | Abierto | bug, alta |
+| H-053 | [#78](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/78) | Abierto | bug, alta |
+| H-054 | [#79](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/79) | Abierto | bug, alta |
+| H-055 | [#80](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/80) | Abierto | bug, alta |
+| H-056 | [#81](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/81) | Abierto | bug, alta |
+| H-057 | [#82](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/82) | Abierto | bug, alta |
+| H-058 | [#83](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/83) | Abierto | bug, alta |
+| H-059 | [#84](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/84) | Abierto | mejora, alta |
+| H-060 | [#85](https://github.com/BrayanH0/posta-medica-valdiviezo/issues/85) | Abierto | mejora, alta |
+
+**RFC-021 (2026-12-01):** los issues #74 a #85 se crearon de 17:33:11 a 17:33:37. Desde H-049 el número del issue **no** coincide con el del hallazgo. El repositorio es público: describen el problema sin instrucciones para explotarlo (el informe de la auditoría, ya publicado en `develop`, sí las trae). Observaciones del hotfix, fuera de su alcance y sin tocar (decide el usuario):
+- `PUT /api/cita/{id}` (solo administrador, sin pantalla) sigue aceptando horas nulas o fuera del día (AUD2-LOG-10). E14-4 lo usa para crear la cita mala: si se valida, hay que cambiar cómo la prepara.
+- El alta sigue aceptando fecha y médico nulos. El plan los incluía en RFC-021, pero el pedido la limita a la hora y excluye las fechas.
+- Reservar a nombre de otro sigue dando 403 en lugar de ignorar el `id_paciente` del cuerpo: lo exige U94 (RFC-011).
+- E09 a 360 px falló 1 vez en 27 ejecuciones del mismo código porque la página de acceso no cargó. Compatible con H-053, sin confirmar.
 
 **Tarea 18 (2026-11-10):** los issues de H-042 a H-047 están redactados en `docs/entrega/ISSUES_T3.md`, pero **no se crearon**. El número #42–#47 se cumple solo si se crean en ese orden y antes de abrir cualquier PR (en GitHub, issues y PR comparten numeración; el 2026-11-10 a las 15:25 había 41 issues y 0 PR). Al crearlos, reemplazar "(por crear)" por el enlace y el estado. Los issues #7, #12, #13 y #16 ya existen: `ISSUES_T3.md` trae el comentario que hay que agregarles.
 

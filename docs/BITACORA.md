@@ -1945,3 +1945,43 @@ gh pr create --base develop --head master --title "Merge master (v1.2.0) en deve
   2. `estado_cita` también llega en el cuerpo y el servidor no lo fija.
   3. Nadie valida la hora, y `TIME` de MySQL es una duración que admite NULL, 25:00 y negativos. El resumen hace `obj[4].toString()` sin comprobar nulo, y con 25:00 falla antes, en el controlador JDBC. Comprobado en MySQL: `23:59:59.9` se guarda como `24:00:00`, por eso la validación no puede aceptar fracciones.
 - **Qué se va a cambiar:** lo del diseño de `docs/rfc/RFC-021.md`, con las alternativas descartadas. Primero las pruebas nuevas (U128 a U139 y E14) contra el código viejo.
+
+### [2026-12-01 17:20–17:47] RFC-021 (hotfix): ataques reproducidos, corrección, regresión completa y documentos de la v1.2.1
+- **Antes (código viejo):** fallan 43 de las 50 pruebas nuevas del backend (las otras 7 verifican lo que debe conservarse) y las 6 de E14. La cita ajena 2 cambió de dueño y de datos, los ingresos pasaron de 1135 a 1185 y el resumen respondió 500.
+- **Qué se cambió (commit `baf4998`):** `CitaController.crear` toma el dueño del token; `CitaService.crearCita` anula el `idCita`, fija Pendiente y valida la hora; `HoraCita` (regla única) y `DatosCitaInvalidosException` nuevas; `GlobalExceptionHandler` responde 400; `CitaRepository` lee la hora del resumen como texto, y `ReporteController` deja vacío el campo malo. Versión 1.2.1 en `98ba61e`. Sin cambios en el frontend (salvo la versión), la BD ni las dependencias.
+- **Por qué así y alternativas descartadas:** en `docs/rfc/RFC-021.md`. El plan proponía tolerar la hora solo en `ReporteController`; no alcanza, porque con 25:00 la lectura falla antes, en el controlador JDBC.
+- **Interpretaciones:** "fuera de rango" = no es una hora del día (los turnos y las fechas son H-052). Reservar a nombre de otro sigue dando 403, porque lo exige U94; sin `id_paciente` en el cuerpo se usa el del token.
+- **Pruebas existentes:** ninguna modificada. U52 y `GlobalExceptionHandlerTest` no hicieron falta.
+- **Evidencia (`docs/evidencias/rfc021-hotfix.txt`; HEAD `98ba61e`, 0 cambios sin commit, 17:40:47–17:45:18):** `ng build` 0; frontend 32/32 y 101/101; `mvn test` 149/149; Playwright 105/105 con `--workers=1`; batería 28 de 28, diff vacío contra el código de LB-12 corrido a las 17:21. `mvnw package` genera `backend-1.2.1.jar`.
+- **Fallo no repetido:** la corrida anterior del mismo HEAD (17:32:56–17:38:06) tuvo 1 fallo en Playwright: E09 a 360 px no encontró el formulario de acceso. La prueba pasa 50 de 50 al repetirla. Es compatible con H-053 (con el CDN retenido 8 s el formulario tarda 8 s), pero **no estoy seguro de que fuera la causa**.
+- **Fallos propios:** (1) en la primera versión de E14-4 usé un selector que no es el del acceso del administrador, y fallaba por la razón equivocada; lo corregí y repetí el "antes". (2) Escribí "52 ejecuciones" de E09 a 360 px en HALLAZGOS; eran 27, corregido antes del commit.
+- **Issues:** H-049 a H-060 = #74 a #85. T13 ya es H-024 (#24) y no se duplicó.
+- **Vuelta a `develop`:** un PR directo de `master` choca en `docs/BITACORA.md` (`git merge-tree` lo confirma). Probado en un clon temporal: con `merge=union` solo para ese archivo quedan las dos entradas (no se borra ninguna línea de `develop`; las dos entradas comparten una línea en blanco). Se propone la rama `merge/hotfix-rfc-021-a-develop`, como en RFC-010.
+- **Servidores:** arranqué y detuve por PID 3416, 24544, 19244 y 28784 (comprobados por puerto); los de las corridas los detuvo `correr.cjs`. **Ninguno quedó encendido** (8080 y 4200 libres). BD recargada (citas=21).
+- **Límites:** solo Chromium. Sin push, merge ni tags. `npm audit` no se corrió (decisión 6).
+
+#### Comandos para el usuario (PowerShell, una línea cada uno, en este orden)
+1) Ahora:
+```
+git push -u origin hotfix/rfc-021-alta-cita-segura
+```
+2) Ahora, PR a `master` (unir con **"Create a merge commit"**):
+```
+gh pr create --base master --head hotfix/rfc-021-alta-cita-segura --title "Hotfix v1.2.1: alta de citas segura (RFC-021)" --body "Hotfix de emergencia RFC-021 (LB-13). El alta de citas ignora el idCita y el estado del cuerpo, toma el dueno del token y valida la hora; Informes tolera citas con datos malos. Regresion: ng build 0; frontend 32/32 y 101/101; backend 149/149; Playwright 105/105; bateria 28 de 28. Back-out: volver a LB-12. Closes #74, closes #75, closes #76. Generated with Claude Code (https://claude.com/claude-code)"
+```
+3) **DESPUÉS del merge del paso 2**, tags (solo los crea si el último commit de `master` es el merge del hotfix):
+```
+git checkout master; git pull; if ((git log -1 --format=%s) -match "hotfix/rfc-021") { git tag -a LB-13 -m "LB-13: version 1.2.1 (RFC-021)"; git tag -a v1.2.1 -m "v1.2.1 - Alta de citas segura"; git push origin LB-13 v1.2.1 } else { "El ultimo commit no es el merge del hotfix: no se crearon tags" }
+```
+4) **DESPUÉS de los tags**, Release:
+```
+$t = [IO.File]::ReadAllText("$PWD\CHANGELOG.md", [Text.Encoding]::UTF8); $n = (($t -split '(?m)^## \[1\.2\.1\][^\r\n]*\r?\n')[1] -split '(?m)^---\s*$')[0].Trim(); [IO.File]::WriteAllText("$env:TEMP\notas-v1.2.1.md", $n, (New-Object Text.UTF8Encoding $false)); gh release create v1.2.1 --verify-tag --latest --title "v1.2.1 - Alta de citas segura" --notes-file "$env:TEMP\notas-v1.2.1.md"
+```
+5) **DESPUÉS del merge del paso 2**, `master` a `develop` por una rama de merge (prepara y sube la rama):
+```
+git fetch origin; git checkout --no-track -b merge/hotfix-rfc-021-a-develop origin/develop; Set-Content "$env:TEMP\union.txt" "docs/BITACORA.md merge=union"; git -c core.attributesFile="$env:TEMP\union.txt" merge --no-edit origin/master; if ($LASTEXITCODE -eq 0) { git push -u origin merge/hotfix-rfc-021-a-develop } else { "Hay conflictos: no se subio nada" }
+```
+6) **DESPUÉS del paso 5**, PR a `develop` (unir con merge commit):
+```
+gh pr create --base develop --head merge/hotfix-rfc-021-a-develop --title "Merge master (v1.2.1) en develop" --body "Devuelve a develop el hotfix RFC-021 (v1.2.1, LB-13). Conserva en docs/BITACORA.md la entrada de la auditoria y la del hotfix. Generated with Claude Code (https://claude.com/claude-code)"
+```
