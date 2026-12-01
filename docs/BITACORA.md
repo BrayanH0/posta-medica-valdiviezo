@@ -1985,3 +1985,12 @@ git fetch origin; git checkout --no-track -b merge/hotfix-rfc-021-a-develop orig
 ```
 gh pr create --base develop --head merge/hotfix-rfc-021-a-develop --title "Merge master (v1.2.1) en develop" --body "Devuelve a develop el hotfix RFC-021 (v1.2.1, LB-13). Conserva en docs/BITACORA.md la entrada de la auditoria y la del hotfix. Generated with Claude Code (https://claude.com/claude-code)"
 ```
+
+### [2026-12-01 18:13] RFC-021 (hotfix): puntos del /code-review del PR #86; causa y plan, antes de tocar código
+- **Pedido del usuario (chat):** un `/code-review` del PR #86 (abierto, sin merge, `acb4176`) no encontró bloqueos, pero sí 5 puntos que el usuario decidió atender antes del merge: (1) rechazar en el alta fecha nula o inválida y `id_medico` nulo; (2) mostrar en Registrar cita el mensaje del servidor también con 400; (3) aviso en el log con el id de la cita cuyo dato malo se descarta en Informes; (4) ajustar U137 y U139, pruebas nuevas de esta RFC (modificarlas está autorizado por el pedido); (5) registrar sin corregir la edición del administrador que acepta horas malas y el estado Pendiente fijo en el id 1. Sin push, merge ni tags; sin tocar las fechas de reserva (P13, P22, P26 y P27).
+- **Por qué ocurre (causa):**
+  1. La doble reserva la impide `UNIQUE (id_medico, fecha_cita, hora_cita, slot_activo)`, y una UNIQUE de MySQL admite varias filas si alguna de sus columnas es NULL. RFC-021 cerró el NULL de la hora; `fecha_cita` e `id_medico` también admiten NULL y el servidor no los valida.
+  2. `registrar-cita.component.ts` solo lee `err.error.message` cuando el estado es 409; cualquier otro cae en "Error al registrar cita".
+  3. `ReporteController.resumen` reemplaza el dato malo por `null` sin dejar rastro, y la consulta ni siquiera trae `idCita`.
+  4. U139 acepta cualquier `RuntimeException` (un `NullPointerException` la haría pasar). U137 busca una especialidad con menos de 5 citas entre los datos existentes, y su comentario decía que el alta ya no deja entrar los datos malos, lo que no era cierto con la fecha nula (ni lo es con el `PUT` del administrador).
+- **Plan:** primero las pruebas (U137 y U139 ajustadas, U140 en adelante, unitaria del frontend y E14-5 y E14-6) contra el código de `acb4176`; después la corrección.

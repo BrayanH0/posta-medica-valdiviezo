@@ -100,3 +100,55 @@ for (const hora of [null, '25:00:00']) {
     await expect(page.locator('td.no-data')).toHaveCount(0);
   });
 }
+
+// E14-5 y E14-6: del /code-review del PR #86
+const MENSAJE_FECHA = 'La fecha de la cita es obligatoria y debe ser una fecha válida (AAAA-MM-DD).';
+for (const [nombre, datos, mensaje] of [
+  ['fecha nula', { fecha_cita: null }, MENSAJE_FECHA],
+  ['fecha inexistente', { fecha_cita: '2099-02-29' }, MENSAJE_FECHA],
+  ['médico nulo', { id_medico: null }, 'El médico de la cita es obligatorio.']
+] as [string, object, string][]) {
+  test(`E14-5 ${nombre}: 400 con mensaje claro, sin doble reserva`, async ({ request }) => {
+    const respuestas = [await reservar(request, datos), await reservar(request, datos)];
+
+    expect((await citas(request)).filter(c => String(c.motivo).startsWith(PREFIJO))).toEqual([]);
+    for (const r of respuestas) {
+      expect(r.status()).toBe(400);
+      expect((await r.json()).message).toBe(mensaje);
+    }
+  });
+}
+
+test('E14-6 Registrar cita muestra el mensaje del 400 del servidor', async ({ page }) => {
+  const dialogos: string[] = [];
+  page.on('dialog', d => { dialogos.push(d.message()); d.accept(); });
+  await page.goto('http://localhost:4200/login-paciente');
+  await page.fill('#dni', '12345678');
+  await page.fill('#clave', '123456');
+  await page.click('button[type=submit]');
+  await expect(page).toHaveURL(/\/welcome/);
+
+  await page.goto('http://localhost:4200/paciente/registrar-cita');
+  const especialidad = page.locator('select[name=especialidad]');
+  await especialidad.selectOption(await especialidad.locator('option', { hasText: 'Medicina General' }).getAttribute('value'));
+  const medico = page.locator('select[name=medico]');
+  await medico.locator('option', { hasText: 'Jorge Santos Ruiz' }).waitFor({ state: 'attached' });
+  await medico.selectOption(await medico.locator('option', { hasText: 'Jorge Santos Ruiz' }).getAttribute('value'));
+  await page.fill('input[name=fecha]', FECHA);
+  await page.locator('input[name=fecha]').dispatchEvent('change');
+  await page.locator('button.rounded-pill').first().click();
+  await page.fill('textarea[name=motivo]', `${PREFIJO} pantalla`);
+
+  // El formulario no deja enviar una fecha vacía: se altera el envío y responde el servidor real
+  await page.route(`${API}/api/cita`, async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), fecha_cita: null }) });
+  });
+  const respuesta = page.waitForResponse(r => r.url() === `${API}/api/cita` && r.request().method() === 'POST');
+  await page.locator('button[type=submit]').click();
+
+  expect((await respuesta).status()).toBe(400);
+  await expect.poll(() => dialogos).toEqual([MENSAJE_FECHA]);
+  await expect(page).toHaveURL(/\/paciente\/registrar-cita/);
+  await expect(page.locator('textarea[name=motivo]')).toHaveValue(`${PREFIJO} pantalla`);
+});

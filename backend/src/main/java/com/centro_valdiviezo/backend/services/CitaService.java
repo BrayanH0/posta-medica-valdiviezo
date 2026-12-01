@@ -23,6 +23,8 @@ public class CitaService implements ICitaService {
     // Id de "Pendiente" en Estado_Cita (database/BDPostaMedica.sql)
     private static final Integer ESTADO_PENDIENTE = 1;
 
+    static final String MENSAJE_SIN_MEDICO = "El médico de la cita es obligatorio.";
+    static final String MENSAJE_FECHA_INVALIDA = "La fecha de la cita es obligatoria y debe ser una fecha válida (AAAA-MM-DD).";
     static final String MENSAJE_HORA_INVALIDA = "La hora de la cita es obligatoria y debe estar entre 00:00 y 23:59.";
 
     private final CitaRepository citaRepository;
@@ -52,6 +54,13 @@ public class CitaService implements ICitaService {
     // existente (de quien sea), así que el id y el estado que traiga el cuerpo se ignoran.
     @Override
     public Cita crearCita(Cita cita) {
+        // Con médico, fecha u hora NULL la restricción de doble reserva (RFC-012) no se aplica: UNIQUE admite NULL repetidos
+        if (cita.getId_medico() == null) {
+            throw new DatosCitaInvalidosException(MENSAJE_SIN_MEDICO);
+        }
+        if (FechaCita.interpretar(cita.getFecha_cita()).isEmpty()) {
+            throw new DatosCitaInvalidosException(MENSAJE_FECHA_INVALIDA);
+        }
         if (HoraCita.interpretar(cita.getHora_cita()).isEmpty()) {
             throw new DatosCitaInvalidosException(MENSAJE_HORA_INVALIDA);
         }
