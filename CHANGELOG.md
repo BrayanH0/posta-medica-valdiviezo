@@ -19,7 +19,8 @@ Línea base: **LB-13**. Versión en `backend/pom.xml` y `frontend/package.json`:
 
 ### Correcciones
 - **Las horas que no existen se rechazan** (RFC-021; H-051). Una hora vacía o como 25:00 recibe el mensaje "La hora de la cita es obligatoria y debe estar entre 00:00 y 23:59."
-- **Informes se muestra aunque haya una cita con datos malos** (RFC-021; H-051). Esa cita aparece con la fecha o la hora vacía; antes toda la tabla quedaba sin datos.
+- **Informes se muestra aunque haya una cita con datos malos** (RFC-021; H-051). Esa cita aparece con la fecha o la hora vacía; antes toda la tabla quedaba sin datos. El servidor deja un aviso en su registro con el número de esa cita.
+- **No se puede reservar sin fecha válida o sin médico** (RFC-021; ajuste tras un `/code-review` del PR #86). Sin estos datos, dos personas podían reservar el mismo horario. Ahora reciben "La fecha de la cita es obligatoria y debe ser una fecha válida (AAAA-MM-DD)." o "El médico de la cita es obligatorio.", y "Registrar Cita" muestra ese mensaje en lugar de "Error al registrar cita".
 
 ### Issues que se cierran con esta versión
 | Issue | Hallazgo | Qué era | Lo resuelve |
@@ -35,9 +36,10 @@ Línea base: **LB-13**. Versión en `backend/pom.xml` y `frontend/package.json`:
 - **RFC-022** (demostración sin red, H-053) irá en la v1.2.2 (LB-14).
 - El servidor todavía acepta fechas pasadas, domingos y horas fuera de los turnos (H-052), y "Registrar Cita" se queda sin horarios si ya existe una cita con hora vacía ese día (H-037).
 - Los demás hallazgos altos de la auditoría están en `docs/HALLAZGOS.md` (H-054 a H-060, y H-024).
+- Del `/code-review` del PR #86, sin corregir: la edición de citas del administrador acepta horas y fechas malas (H-061) y el estado Pendiente está fijo en el número 1 (H-062, como H-023).
 
 ### Pruebas de esta versión
-Regresión aislada sobre la rama (HEAD `98ba61e`, 2026-12-01 17:40:47 a 17:45:18): `ng build` sin errores; frontend **32/32 y 101/101**; backend **149/149**; Playwright **105/105** (`--workers=1`); batería P01–P28 con la BD recargada: **28 de 28**, con la misma salida que la v1.2.0. Una corrida anterior del mismo código tuvo 1 fallo no repetido en Playwright (E09, la página de acceso no cargó; causa no confirmada). Los 3 ataques fallan como pruebas con el código de la v1.2.0 y pasan con este. Evidencia: `docs/evidencias/rfc021-hotfix.txt`.
+Regresión aislada sobre la rama, tras los ajustes del `/code-review` (HEAD `53cf271`, 2026-12-01 18:45:35 a 18:50:24): `ng build` sin errores; frontend **32/32 y 103/103**; backend **186/186**; Playwright **109/109** (`--workers=1`); batería P01–P28 con la BD recargada: **28 de 28**, con la misma salida que la v1.2.0. La regresión anterior de la rama (HEAD `98ba61e`, 17:40:47 a 17:45:18) también pasó completa; una corrida previa a esa tuvo 1 fallo no repetido en Playwright (E09, la página de acceso no cargó; causa no confirmada). Los ataques fallan como pruebas con el código anterior y pasan con este. Evidencia: `docs/evidencias/rfc021-hotfix.txt`.
 
 ---
 

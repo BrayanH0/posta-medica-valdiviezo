@@ -1994,3 +1994,24 @@ gh pr create --base develop --head merge/hotfix-rfc-021-a-develop --title "Merge
   3. `ReporteController.resumen` reemplaza el dato malo por `null` sin dejar rastro, y la consulta ni siquiera trae `idCita`.
   4. U139 acepta cualquier `RuntimeException` (un `NullPointerException` la haría pasar). U137 busca una especialidad con menos de 5 citas entre los datos existentes, y su comentario decía que el alta ya no deja entrar los datos malos, lo que no era cierto con la fecha nula (ni lo es con el `PUT` del administrador).
 - **Plan:** primero las pruebas (U137 y U139 ajustadas, U140 en adelante, unitaria del frontend y E14-5 y E14-6) contra el código de `acb4176`; después la corrección.
+
+### [2026-12-01 18:28–18:53] RFC-021 (hotfix): puntos del /code-review del PR #86 implementados y verificados
+- **Qué se cambió (commit `53cf271`, 18:45:27):** `CitaService.crearCita` rechaza con `DatosCitaInvalidosException` (400) el médico nulo y la fecha nula o que no es del calendario, con la regla nueva `services/FechaCita` (AAAA-MM-DD, años 1000 a 9999, el rango de `DATE`); `registrar-cita.component.ts` muestra el `message` del 400 y conserva lo escrito; la consulta del resumen trae `idCita` y `ReporteController` registra un `WARN` con el id, la fecha y la hora de la cita cuyo dato deja vacío. Pruebas: U137 y U139 ajustadas (antes / después / por qué en `PRUEBAS.md`), U140 a U148, E14-5 y E14-6.
+- **Alternativas descartadas:** en `docs/rfc/RFC-021.md` ("Ajustes del `/code-review`"). Las fechas pasadas y en domingo siguen aceptándose (H-052; U146 lo comprueba), así que P13, P22, P26 y P27 no cambian.
+- **Pendientes registrados sin corregir:** H-061 (`PUT` del administrador acepta datos malos y se salta igual la doble reserva) y H-062 (Pendiente fijo en el id 1, como H-023). Sus issues no se crearon.
+- **Evidencia (`docs/evidencias/rfc021-hotfix.txt`, sección 7):** antes, con `acb4176`: 38 de 87 fallan en el backend (U142: "expected: <0> but was: <2>", dos citas en el mismo hueco), 1 de 2 en el frontend y 4 de 10 en E14. Después: 87/87. Regresión aislada (HEAD `53cf271`, 0 cambios sin commit, 18:45:35–18:50:24): `ng build` 0; frontend 32/32 y 103/103; `mvn test` 186/186; Playwright 109/109 con `--workers=1`; batería 28 de 28 (diff vacío contra la regresión 2 de las 17:40).
+- **Fallos propios:** (1) la primera E14-6 buscaba "Medicina General" por etiqueta exacta y se agotaba a los 30 s (fallaba por la razón equivocada); corregida y repetido el "antes". (2) Al diagnosticarla con `DEBUG=pw:api`, la salida de la sesión mostró un token local del administrador de prueba (localhost, vence en 2 horas); no quedó en el repositorio. (3) Un primer intento de correr la unitaria del frontend sin `--ts-config=tsconfig.unitarias.json` no compiló por specs antiguas ajenas (`auth.spec.ts`, `usuario.spec.ts`), no por este cambio.
+- **No estoy seguro de:** si algún cliente fuera de este repositorio envía fechas en otro formato que MySQL aceptaba (por ejemplo, `2099/12/24` o `20991224`); ahora reciben 400. Ninguna pantalla, prueba ni la batería lo hace.
+- **Servidores:** arranqué un backend (java, PID 33096, 8080) y un `ng serve` (node, PID 28100, 4200) para el "antes" de E14; comprobados por puerto y nombre, los detuve con `taskkill /PID <n> /T /F` a las 18:44. Los de la regresión (9164 y 16660) los arrancó y detuvo `correr.cjs`. **Ninguno quedó encendido** (8080 y 4200 libres); BD recargada (citas=21).
+- **Límites:** sin push, merge ni tags. El texto del PR #86 todavía cita la regresión anterior (149 y 105).
+
+#### Comandos para el usuario (PowerShell, una línea cada uno)
+1) Subir los commits nuevos al PR #86:
+```
+git push origin hotfix/rfc-021-alta-cita-segura
+```
+2) Opcional, actualizar el texto del PR #86 con la regresión nueva:
+```
+gh pr edit 86 --body "Hotfix de emergencia RFC-021 (LB-13). El alta de citas ignora el idCita y el estado del cuerpo, toma el dueno del token y valida medico, fecha y hora; Registrar cita muestra el mensaje del 400; Informes tolera citas con datos malos y deja un aviso en el log. Incluye los ajustes de un /code-review (H-061 y H-062 quedan registrados sin corregir). Regresion: ng build 0; frontend 32/32 y 103/103; backend 186/186; Playwright 109/109; bateria 28 de 28. Back-out: volver a LB-12. Closes #74, closes #75, closes #76. Generated with Claude Code (https://claude.com/claude-code)"
+```
+Los pasos 3 a 6 de la entrada de las 17:20 (tags, Release y vuelta a `develop`) no cambian.
