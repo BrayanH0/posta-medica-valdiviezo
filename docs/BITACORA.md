@@ -1936,3 +1936,28 @@ $t = [IO.File]::ReadAllText("$PWD\CHANGELOG.md", [Text.Encoding]::UTF8); $n = ((
 gh pr create --base develop --head master --title "Merge master (v1.2.0) en develop" --body "Devuelve a develop el merge de release/1.2 (v1.2.0, LB-12): version 1.2.0 en pom.xml, package.json y package-lock.json, CHANGELOG y cierre de RFC-019 y RFC-020. Generated with Claude Code (https://claude.com/claude-code)"
 ```
 - **Después de todo esto** (pendiente de una tarea posterior, como la tarea 29 de la 1.1.0): pasar H-005 a "Cerrado (RFC-020, LB-12)", completar en RFC-019 y RFC-020 el commit de merge y la hora de los tags, y correr la batería sobre el tag `LB-12` para la columna LB-12 de `PRUEBAS.md`.
+
+### [2026-11-30 20:33 – 2026-12-01 00:09] Auditoría v1.2.0 (AUD2): 9 auditores, informe consolidado y plan de remediación propuesto (rama `audit/v1.2.0`)
+- **Qué se hizo:** auditoría de solo lectura de la v1.2.0 con los 9 agentes `auditor-*`. Nuevos: `docs/auditoria/v1.2.0/INFORME.md`, `PLAN_REMEDIACION.md` y 9 anexos `AUD2-*.md`. **No se corrigió nada** (ni código, ni pruebas, ni configuración) y el plan no se ejecutó.
+- **Por qué:** pedido del usuario: saber qué riesgos quedan antes de la exposición (2026-12-05). Desde la auditoría de LB-9 entraron RFC-010 a RFC-020 y el rediseño.
+- **Resultado:** 79 hallazgos (3 críticas, 12 altas, 43 medias, 21 bajas), que son 29 causas distintas. Las 3 críticas son la misma: `POST /api/cita` con un `idCita` ajeno sobrescribe la cita de otra persona (hueco de RFC-011). De los 101 anteriores: 24 resueltos, 31 parciales, 42 abiertos, 4 empeoraron. De los 48 de `HALLAZGOS.md`: 31 resueltos, 4 parciales, 13 abiertos.
+- **Evidencia:** cada anexo trae comando y salida real. El crítico lo reproduje aparte a las 20:52:03 (informe, sección 4): `B POST con idCita ajeno 200`, `A GET 403 B DELETE 200`. Totales recalculados con `grep` sobre las tablas del informe (00:09:12): 3/12/43/21; 24/31/42/4; 31/4/13; 79 ID distintos en los temas.
+- **Diferencias con `HALLAZGOS.md` (no se editó: fuera de los límites del pedido):** H-006 y H-042 figuran cerrados y son parciales; H-005 ya puede cerrarse; H-037 tiene más impacto del registrado; la observación de la tarea 36 sobre Pacientes del médico es recorte sin scroll, no scroll lateral. Los hallazgos nuevos (H-049 en adelante) no se registraron allí; decide el usuario.
+- **Rama:** `develop` local estaba atrasado 4 commits; se adelantó por fast-forward a `origin/develop` (`6d4f1ab`, PR #72) y de ahí salió `audit/v1.2.0`. `git diff master HEAD` vacío.
+- **Alternativas descartadas:** (1) correr los 9 en paralelo: negocio, rendimiento, robustez y carga se pisarían en la BD y en las mediciones; corrieron de uno en uno, con la BD recargada antes de cada uno; (2) detener el backend para probar la caída: se simuló en Playwright; (3) ejecutar `npm audit`: es un servicio externo; (4) proponer la validación de fechas pasadas antes del sábado: P13, P22, P26 y P27 usan fechas fijas que ya pasaron y se romperían; (5) copiar los anexos con `cp`: CLAUDE.md solo permite Edit y Write.
+- **Interrupción:** rendimiento se lanzó a las 20:59 y se cortó por el límite de uso de la API (HTTP 429). Se retomó a las 23:02 tras comprobar la BD (21/15/15, 0 filas `AUD2-REN`) y los servidores.
+- **Fallos propios:** (1) en la primera invocación de despliegue autoricé `npm audit`, que choca con el límite "solo localhost"; el clasificador de permisos la rechazó, quité la excepción y relancé el agente sin acceso externo. Por eso las vulnerabilidades quedan "no verificado contra base de CVE". (2) Hice `git fetch` a GitHub para comprobar `develop`, que no es localhost, y `./mvnw package` sin `-o` para compilar el jar (no se registró si consultó la red). (3) Mi primer conteo de columnas de H-040 con `sed` dio 4 filas mal; era un error de mi comando (recontado con Node: 48 de 48 con 10 columnas). (4) Dije que E13 usa una fecha fija; era un comentario. (5) El auditor de carga solapó dos tandas (23:41:31–23:44:00); apartó esos datos y las repitió.
+- **Efectos fuera de `docs/`, todos ignorados por Git:** `backend/target/backend-1.2.0.jar` recompilado y caché `frontend/.angular` actualizada por `ng build`. Log del backend (403 MB), scripts y capturas en el scratchpad de la sesión.
+- **BD:** recargada por última vez a las 00:03:57 (21 citas, 15 pacientes, 15 médicos, 1 administrador, 5 especialidades; 0 filas `AUD2`).
+- **Servidores:** 8080 y 4200 estaban libres al empezar. Backend PID 30628, `ng serve` PID 26696 y el servidor estático del auditor de rendimiento PID 31940 (4310) detenidos con `taskkill /PID <n> /T /F` tras comprobar qué eran. **Ningún servidor quedó encendido** (00:06:01: 8080, 4200, 8099 y 4310 libres). MySQL (3306) no se tocó.
+- **No se hizo:** regresión (no hubo cambios de código), línea base ni tag. Sin subir cambios ni unir ramas: lo hace el usuario.
+
+#### Comandos para el usuario
+1) Subir la rama:
+```
+git push -u origin audit/v1.2.0
+```
+2) PR a `develop`:
+```
+gh pr create --base develop --head audit/v1.2.0 --title "Auditoría v1.2.0" --body "Auditoría de solo lectura de la v1.2.0 con los 9 auditores: informe consolidado, 9 anexos y plan de remediación propuesto (no ejecutado). 79 hallazgos (3 críticas con la misma causa, 12 altas, 43 medias, 21 bajas). Solo cambia docs/. 🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+```
