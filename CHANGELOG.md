@@ -9,6 +9,53 @@ Las versiones siguen el formato MAYOR.MENOR.PARCHE:
 
 ---
 
+## [1.2.0] — rama `release/1.2` (2026-11-30; se publica al unirla a `master`)
+
+Línea base: **LB-12**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.0`. Versión anterior: `1.1.0` (LB-11).
+
+### Mejoras
+- **Rediseño visual: los tres roles se ven como un mismo sistema** (RFC-019, PR #65, #66, #68, #69 y #70). Colores "azul clínico", la tipografía Inter, y botones, tarjetas, tablas, etiquetas de estado y ventanas emergentes iguales para el paciente, el médico y el administrador. Antes cada pantalla traía sus propios colores y estilos. No cambian las rutas, los datos que se muestran ni las reglas del sistema.
+- **Pantallas de acceso nuevas** (RFC-019, PR #65). Selección de rol, ingreso de pacientes, médicos y administradores, y registro, con el mismo aspecto: panel de marca a la izquierda y formulario a la derecha (en el celular, una franja con la marca y el formulario debajo).
+- **El paciente tiene menú y "Cerrar Sesión" en todas sus pantallas** (RFC-019, PR #66). Antes las pantallas internas no tenían menú. Inicio con saludo y accesos, Registrar cita con pasos y resumen, Mis citas y Historial médico en tarjetas, y el menú se muestra como "Panel Paciente".
+- **Paneles del médico y del administrador renovados** (RFC-019, PR #68 y #69). Menú lateral con "Panel Médico" y "Panel Admin", pantalla de Inicio, tablas limpias y, en el celular, las filas se muestran como tarjetas sin desplazarse de lado; los botones Aceptar, Cancelar, Editar y Eliminar se ven siempre. Informes con tarjetas de indicadores y los gráficos con la paleta nueva.
+- **En el celular el menú es un cajón** (RFC-019). Se abre desde un botón "Menú", se cierra con la X, con el fondo oscuro o con Escape.
+- **Mejor accesibilidad** (RFC-019, auditoría de diseño AUD-DIS). Cada campo tiene su etiqueta, el foco se ve claramente, los mensajes de error se anuncian a los lectores de pantalla, y las ventanas emergentes del médico y el modal de edición del administrador son diálogos: Escape las cierra, el foco queda dentro mientras están abiertas y vuelve al botón de origen. Tras aceptar o cancelar una cita, el foco pasa al aviso de confirmación. Los botones "×" se llaman "Cerrar".
+- **La tipografía Inter se sirve desde el propio sistema** (RFC-019, PR #70). Ya no se pide a Google Fonts: no hay petición a un tercero para la fuente y se ve igual sin internet. Carpeta `frontend/public/fonts/` con su licencia (`OFL.txt`) y su origen (`ORIGEN.txt`).
+
+### Correcciones
+- **El resumen del médico ya no da error** (RFC-020, PR #67; H-005). `GET /api/medico/resumenMedico` respondía 500 desde LB-3 (P04 la detectó); ahora devuelve la cantidad de médicos por especialidad, también cuando un médico no tiene especialidad. La prueba P04, que fallaba desde LB-3, pasa.
+
+### Issues que se cierran con esta versión
+| Issue | Hallazgo | Qué era | Lo resuelve |
+|---|---|---|---|
+| #5 | H-005 | `resumenMedico` responde 500 | RFC-020 (PR #67) |
+
+La auditoría de diseño (AUD-DIS-03, 04, 05, 06, 08, 09, 10 y 11) se atiende con RFC-019; esos hallazgos no tienen issue en GitHub (Sin registro de issues propios). Su estado final está en `docs/rfc/RFC-019.md`.
+
+También entra en esta versión:
+- **PR #61 y #63**: documentación del cierre de la v1.1.0 y conteos de los PR. **PR #60, #62 y #64**: devuelven a `develop` el merge de la v1.1.0 y sus documentos.
+- **Reglas de trabajo para el rediseño** (`CLAUDE.md`), el agente revisor `revisor-rediseno` y el permiso acotado de `taskkill` por PID (`.claude/`).
+- **Pruebas nuevas**: pruebas de aceptación del rediseño (E03 a E13) y unitarias (U98 a U127), más U108 y U109 de RFC-020. Ninguna prueba de la v1.1.0 se modificó ni se borró (`git diff --name-status v1.1.0..HEAD` sobre `e2e/`, `*.spec.ts` y `backend/src/test` solo muestra archivos nuevos).
+
+### Antes de actualizar
+- No hay variables de entorno nuevas ni cambios en la base de datos (`database/` no cambia desde v1.1.0) ni en las dependencias.
+- Se mantienen las de la v1.1.0: **`JWT_SECRET`** (ver `SETUP.md`) y, si la base ya existe, la migración `RFC-012-slot-activo.sql`.
+
+### Lo que sigue pendiente
+- **AUD-DIS-12**: Registrar cita, Mis citas, Historial y Pacientes del administrador siguen usando `alert()` y `confirm()` nativos (decisión: cambiarlos altera la salida de pruebas existentes; necesita otra RFC). **AUD-DIS-13**: Mis citas conserva "Eliminar cita" en cualquier estado (regla de negocio, otra RFC).
+- **"Informes" frente a "Reportes y Estadísticas"** en el panel del administrador (texto protegido por las pruebas).
+- **Bootstrap y Font Awesome se siguen cargando por CDN** (`index.html`): sin internet esas pantallas pierden parte de los estilos.
+- **El servidor devuelve al cliente el texto interno de Hibernate** ante errores no previstos (se vio con H-005; no se tocó).
+- **Pacientes del médico** hace scroll lateral dentro de su tarjeta entre 761 y unos 1250 px.
+- **Los datos de ejemplo son de 2023** y algunas citas siguen "Pendiente" aunque ya pasaron (relacionado con H-031).
+- **RFC-018** (Registrar cita a prueba de doble clic; H-047, issue #47) sigue sin entrar. La clave secreta de tokens antigua todavía aparece en el historial de Git (H-025).
+- El detalle de cada punto está en `docs/HALLAZGOS.md` (tareas 31 a 36).
+
+### Pruebas de esta versión
+Regresión aislada sobre `release/1.2` (HEAD `1fa82f5`, 2026-11-30 19:23:45 a 19:28:19, servidores propios): `ng build` sin errores; pruebas unitarias del frontend **32/32 y 101/101**; backend (`mvn test`) **99/99**; Playwright **99/99** (`--workers=1`); batería P01–P28 con la BD recargada: **28 PASA, 0 FALLA** (P04 ya pasa). `mvnw package` genera `backend-1.2.0.jar`. Evidencia: `docs/evidencias/t37-release-v1.2.0.txt`.
+
+---
+
 ## [1.1.0] — rama `release/1.1` (2026-11-12; se publica al unirla a `master`)
 
 Línea base: **LB-11**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.1.0`.
