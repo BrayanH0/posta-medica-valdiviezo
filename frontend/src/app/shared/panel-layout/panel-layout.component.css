@@ -69,6 +69,9 @@
   margin: -12px 0 0;
   padding: 0 8px;
   font-size: 12px;
+  /* Altura de línea entera: con "normal" (≈14,5 px) el menú medía un número con decimales y, al desplazarlo hasta el final en una
+     ventana baja, "Cerrar Sesión" quedaba una fracción de píxel fuera de la ventana */
+  line-height: 16px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
