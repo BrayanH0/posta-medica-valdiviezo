@@ -32,3 +32,52 @@ Capturas: docs/entrega/rediseno/despues-parte5-*.png (12, a 360, 768, 1280 y 192
 Paciente y Aceptar Cita con el foco en el modal; script capturas-parte5.cjs). Se miraron a ojo dos (modal Aceptar Cita a 1280 px y
 modal Resumen a 360 px): Inter se ve, el aro de foco del modal se ve y el texto no cambió. Sin registro de una revisión a ojo de las
 otras 10.
+(Esa corrida y esas capturas quedan REEMPLAZADAS por la corrida final de abajo: después de la revisión se cambió el código.)
+
+=== CORRIDA FINAL (después de las correcciones de la revisión de revisor-rediseno, decisión del usuario del 2026-11-30) ===
+Correcciones: foco atrapado también mientras se guarda; foco al aviso de confirmación tras confirmar o cancelar; origen de los woff2
+(ORIGEN.txt); comentario y capturas de capturas-parte5.cjs; etiqueta "Panel Paciente"; fecha de Citas Pendientes en una línea a 768 px;
+y, encontrado por la regresión, altura de línea entera en el rótulo del menú.
+
+Corrida intermedia (descartada, honesta): HEAD 27a3b8b, 18:56:09 a 19:00:48 (corrida-2026-11-30-parte5-2): ng build 0, frontend 32/32 y
+101/101, mvn 99/99, batería encendida y apagada con exit 0, pero Playwright exit=1: 98 passed y 1 failed. Falló la prueba EXISTENTE
+e2e/tests/rediseno-paciente-ajustes.spec.ts:102 (E06, "Cerrar Sesión" alcanzable en una ventana de 1024x360): "Expected: <= 360,
+Received: 360.390625". Causa: el rótulo "Panel Paciente" (h2.pl-panel-title, 12 px con line-height normal, altura con decimales) cambió la
+altura del menú; al desplazarlo hasta el final el botón quedaba 0,39 px fuera de la ventana. Se corrigió el CSS (line-height: 16px), no
+la prueba. Con el cambio: E06, E10 y E11 pasan (31 passed, con servidores levantados a mano).
+Sin registro de una medición que pruebe el redondeo del scroll como causa exacta: la explicación (altura fraccionaria) es la hipótesis
+que cuadra con el 360.39 y con que desaparezca al fijar la altura, pero no se midió scrollTop/scrollHeight.
+
+Corrida final: HEAD b12b0af, 0 cambios sin commit, 19:02:38 a 19:07:18 (carpeta fuera del repositorio: corrida-2026-11-30-parte5-3).
+Puertos 8080 y 4200 libres antes de empezar (netstat sin LISTENING; antes se detuvieron mis servidores con taskkill /PID <n> /T /F).
+[19:02:46] fin ng-build exit=0
+[19:02:52] fin fe-32 exit=0       TOTAL: 32 SUCCESS
+[19:03:00] fin fe-todas exit=0    TOTAL: 101 SUCCESS  (92 de la Parte 4 + U119 a U127)
+[19:03:20] fin mvn-test exit=0    Tests run: 99, Failures: 0, Errors: 0, Skipped: 0
+[19:05:25] fin playwright exit=0  99 passed (1.9m), con --workers=1   (93 de la Parte 4 + 6 de E13)
+[19:06:56] fin bateria-on exit=0
+[19:07:18] fin bateria-off exit=0
+Servidores propios: backend pid 9036 y frontend pid 14308 (los detuvo el script); sin "already in use" en los registros.
+Batería P01-P28: 145 y 5 líneas (sin "# hora"), "P28 17/17 como se esperaba". DIFF REAL contra la corrida de hoy 18:37 (parte5-1):
+bateria.txt y bateria-apagado.txt idénticos (diff vacío). Contra la Parte 4 sigue sin haber diff archivo a archivo (sus archivos ya no
+existen): P01-P28 28 de 28, igual que la línea base.
+
+Pruebas nuevas de la corrección (ninguna existente modificada): U125 a U127 (medico-modales-foco.unitaria.spec.ts) y 3 casos más en E13
+(rediseno-parte5.spec.ts): foco atrapado mientras se guarda y foco al aviso (con el PUT interceptado y retenido en el navegador: no
+llega al backend ni toca la BD), fecha en una línea a 768 px y "Panel Paciente" en las 4 pantallas del paciente.
+Comprobación de que la prueba de la fecha detecta el defecto: en el navegador a 768 px la fecha tiene 1 línea con la clase ui-nowrap y 2
+sin ella. Las pruebas de foco no se corrieron contra el código anterior a la corrección: sin registro de que fallen sin ella (el
+revisor reprodujo el defecto con un PUT retenido y la prueba E13 hace lo mismo, pero no se verificó que E13 fallara antes).
+
+Origen de los woff2: frontend/public/fonts/ORIGEN.txt. Metadatos leídos con un script propio (zlib.brotliDecompressSync; fontTools no
+podía abrir woff2 por falta de brotli): "Version 4.001;git-66647c0bb", Inter Project Authors, fecha de la fuente 2024-05-24; los dos
+archivos con los mismos metadatos. Que vengan de Google Fonts es dato del usuario, no se puede deducir de los metadatos.
+
+Capturas (20, rehechas con los cambios): docs/entrega/rediseno/despues-parte5-*.png (login del paciente, Inicio del paciente, Citas
+Pendientes y los modales Resumen y Aceptar Cita; 360, 768, 1280 y 1920 px). Se miraron a ojo las 20 de esta tanda (18
+y, al final, modal-aceptar-cita-1280 y modal-resumen-paciente-360, que se habían mirado solo en la tanda anterior). En todas: Inter y "Panel Paciente" se ven (en 768 y 360 el menú es un cajón cerrado, por eso no se ve el rótulo), el
+aro de foco del modal se ve, la fecha de Citas Pendientes a 768 px queda en una línea, sin desborde.
+HALLAZGO nuevo al mirarlas (no se corrigió, fuera de alcance): Pacientes del médico a 768 px hace scroll lateral dentro de su tarjeta
+(la captura del Resumen a 768 px sale con la tabla cortada por la izquierda: lo causa focus() del script al llevar el botón a la vista,
+pero la tabla sí mide más que la tarjeta). Medido: scrollWidth 904 y clientWidth 734 (768 px), 567 (901 px), 658 (1000 px), 750 (1100 px);
+a 1280 px 916 y 916.
