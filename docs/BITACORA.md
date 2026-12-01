@@ -1936,3 +1936,12 @@ $t = [IO.File]::ReadAllText("$PWD\CHANGELOG.md", [Text.Encoding]::UTF8); $n = ((
 gh pr create --base develop --head master --title "Merge master (v1.2.0) en develop" --body "Devuelve a develop el merge de release/1.2 (v1.2.0, LB-12): version 1.2.0 en pom.xml, package.json y package-lock.json, CHANGELOG y cierre de RFC-019 y RFC-020. Generated with Claude Code (https://claude.com/claude-code)"
 ```
 - **Después de todo esto** (pendiente de una tarea posterior, como la tarea 29 de la 1.1.0): pasar H-005 a "Cerrado (RFC-020, LB-12)", completar en RFC-019 y RFC-020 el commit de merge y la hora de los tags, y correr la batería sobre el tag `LB-12` para la columna LB-12 de `PRUEBAS.md`.
+
+### [2026-12-01 17:17] RFC-021 (hotfix, emergencia): registro, causa y plan, antes de tocar código
+- **Pedido del usuario (chat):** decisiones de la sección D del plan de la auditoría v1.2.0: (1) RFC-021 como hotfix desde `master` → v1.2.1, LB-13; (2) RFC-022 no entra aquí (irá por `develop`, v1.2.2, LB-14); (3) no se tocan las fechas fijas de P13, P22, P26 y P27; (4) se autoriza cambiar U52 o `GlobalExceptionHandlerTest` solo si hiciera falta, y ninguna otra prueba existente; (5) se registran en `HALLAZGOS.md` (H-049 en adelante) y como issues los hallazgos de RFC-021 y los críticos y altos; (6) `npm audit` autorizado, pero no en este hotfix. Sin push, merge ni tags.
+- **Preparación:** `git fetch`; rama `hotfix/rfc-021-alta-cita-segura` desde `master` (`7b2217a`, igual que `origin/master`, árbol limpio). Puertos 8080 y 4200 libres. El informe de la auditoría está en `develop` (PR #73) y no en `master`.
+- **Por qué ocurre (causa):**
+  1. `POST /api/cita` recibe la entidad `Cita` completa y `CitaService.crearCita` llama a `citaRepository.save()`: con un `idCita` en el cuerpo, JPA hace `merge` y **actualiza** esa fila en lugar de insertar. El control de RFC-011 compara el `id_paciente` del cuerpo con el token; no mira de quién es la fila que se sobrescribe.
+  2. `estado_cita` también llega en el cuerpo y el servidor no lo fija.
+  3. Nadie valida la hora, y `TIME` de MySQL es una duración que admite NULL, 25:00 y negativos. El resumen hace `obj[4].toString()` sin comprobar nulo, y con 25:00 falla antes, en el controlador JDBC. Comprobado en MySQL: `23:59:59.9` se guarda como `24:00:00`, por eso la validación no puede aceptar fracciones.
+- **Qué se va a cambiar:** lo del diseño de `docs/rfc/RFC-021.md`, con las alternativas descartadas. Primero las pruebas nuevas (U128 a U139 y E14) contra el código viejo.
