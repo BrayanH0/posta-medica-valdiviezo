@@ -39,7 +39,9 @@ public class CitaController {
     @PostMapping
     public Cita crear(@RequestBody Cita item) {
         UsuarioAutenticado u = UsuarioAutenticado.actual();
-        UsuarioAutenticado.exigirPropietario(u.id().equals(item.getId_paciente()));
+        UsuarioAutenticado.exigirPropietario(item.getId_paciente() == null || u.id().equals(item.getId_paciente()));
+        // RFC-021: el dueño es siempre el del token
+        item.setId_paciente(u.id());
         return citaService.crearCita(item);
     }
 

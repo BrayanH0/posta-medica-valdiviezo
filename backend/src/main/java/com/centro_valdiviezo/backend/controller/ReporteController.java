@@ -4,8 +4,11 @@ import com.centro_valdiviezo.backend.dto.CitaResumenDTO;
 import com.centro_valdiviezo.backend.dto.IngresosMensualesDTO;
 import com.centro_valdiviezo.backend.dto.ReporteDashboardDTO;
 import com.centro_valdiviezo.backend.repository.CitaRepository;
+import com.centro_valdiviezo.backend.services.HoraCita;
 import com.centro_valdiviezo.backend.services.ICitaService;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,6 +21,8 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/reportes")
 public class ReporteController {
+
+    private static final Logger log = LoggerFactory.getLogger(ReporteController.class);
 
     private final ICitaService citaService;
 
@@ -58,21 +63,21 @@ public class ReporteController {
         // I will implement a native query in the repository.
         return citaRepository.findResumenCitasPorEspecialidad().stream()
                 .map(obj -> {
-                    // Handle Date conversion
-                    LocalDate fecha;
+                    // RFC-021: una cita con fecha nula, u hora nula o fuera del día, sale con ese campo vacío;
+                    // no impide ver las demás ni se esconde. El dato que se descarta queda avisado en el log
+                    LocalDate fecha = null;
                     if (obj[3] instanceof java.sql.Date) {
                         fecha = ((java.sql.Date) obj[3]).toLocalDate();
-                    } else {
+                    } else if (obj[3] != null) {
                         // Fallback or assuming it might be Date or similar
                         fecha = java.sql.Date.valueOf(obj[3].toString()).toLocalDate();
                     }
 
-                    // Handle Time conversion
-                    LocalTime hora;
-                    if (obj[4] instanceof java.sql.Time) {
-                        hora = ((java.sql.Time) obj[4]).toLocalTime();
-                    } else {
-                        hora = java.sql.Time.valueOf(obj[4].toString()).toLocalTime();
+                    LocalTime hora = HoraCita.interpretar((String) obj[4]).orElse(null);
+
+                    if (fecha == null || hora == null) {
+                        log.warn("Informes: la cita {} tiene la fecha o la hora nula o inválida (fecha: {}, hora: {}); ese campo sale vacío",
+                                obj[5], obj[3], obj[4]);
                     }
 
                     return new CitaResumenDTO(

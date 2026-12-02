@@ -1961,3 +1961,137 @@ git push -u origin audit/v1.2.0
 ```
 gh pr create --base develop --head audit/v1.2.0 --title "Auditoría v1.2.0" --body "Auditoría de solo lectura de la v1.2.0 con los 9 auditores: informe consolidado, 9 anexos y plan de remediación propuesto (no ejecutado). 79 hallazgos (3 críticas con la misma causa, 12 altas, 43 medias, 21 bajas). Solo cambia docs/. 🤖 Generated with [Claude Code](https://claude.com/claude-code)"
 ```
+### [2026-12-01 17:17] RFC-021 (hotfix, emergencia): registro, causa y plan, antes de tocar código
+- **Pedido del usuario (chat):** decisiones de la sección D del plan de la auditoría v1.2.0: (1) RFC-021 como hotfix desde `master` → v1.2.1, LB-13; (2) RFC-022 no entra aquí (irá por `develop`, v1.2.2, LB-14); (3) no se tocan las fechas fijas de P13, P22, P26 y P27; (4) se autoriza cambiar U52 o `GlobalExceptionHandlerTest` solo si hiciera falta, y ninguna otra prueba existente; (5) se registran en `HALLAZGOS.md` (H-049 en adelante) y como issues los hallazgos de RFC-021 y los críticos y altos; (6) `npm audit` autorizado, pero no en este hotfix. Sin push, merge ni tags.
+- **Preparación:** `git fetch`; rama `hotfix/rfc-021-alta-cita-segura` desde `master` (`7b2217a`, igual que `origin/master`, árbol limpio). Puertos 8080 y 4200 libres. El informe de la auditoría está en `develop` (PR #73) y no en `master`.
+- **Por qué ocurre (causa):**
+  1. `POST /api/cita` recibe la entidad `Cita` completa y `CitaService.crearCita` llama a `citaRepository.save()`: con un `idCita` en el cuerpo, JPA hace `merge` y **actualiza** esa fila en lugar de insertar. El control de RFC-011 compara el `id_paciente` del cuerpo con el token; no mira de quién es la fila que se sobrescribe.
+  2. `estado_cita` también llega en el cuerpo y el servidor no lo fija.
+  3. Nadie valida la hora, y `TIME` de MySQL es una duración que admite NULL, 25:00 y negativos. El resumen hace `obj[4].toString()` sin comprobar nulo, y con 25:00 falla antes, en el controlador JDBC. Comprobado en MySQL: `23:59:59.9` se guarda como `24:00:00`, por eso la validación no puede aceptar fracciones.
+- **Qué se va a cambiar:** lo del diseño de `docs/rfc/RFC-021.md`, con las alternativas descartadas. Primero las pruebas nuevas (U128 a U139 y E14) contra el código viejo.
+
+### [2026-12-01 17:20–17:47] RFC-021 (hotfix): ataques reproducidos, corrección, regresión completa y documentos de la v1.2.1
+- **Antes (código viejo):** fallan 43 de las 50 pruebas nuevas del backend (las otras 7 verifican lo que debe conservarse) y las 6 de E14. La cita ajena 2 cambió de dueño y de datos, los ingresos pasaron de 1135 a 1185 y el resumen respondió 500.
+- **Qué se cambió (commit `baf4998`):** `CitaController.crear` toma el dueño del token; `CitaService.crearCita` anula el `idCita`, fija Pendiente y valida la hora; `HoraCita` (regla única) y `DatosCitaInvalidosException` nuevas; `GlobalExceptionHandler` responde 400; `CitaRepository` lee la hora del resumen como texto, y `ReporteController` deja vacío el campo malo. Versión 1.2.1 en `98ba61e`. Sin cambios en el frontend (salvo la versión), la BD ni las dependencias.
+- **Por qué así y alternativas descartadas:** en `docs/rfc/RFC-021.md`. El plan proponía tolerar la hora solo en `ReporteController`; no alcanza, porque con 25:00 la lectura falla antes, en el controlador JDBC.
+- **Interpretaciones:** "fuera de rango" = no es una hora del día (los turnos y las fechas son H-052). Reservar a nombre de otro sigue dando 403, porque lo exige U94; sin `id_paciente` en el cuerpo se usa el del token.
+- **Pruebas existentes:** ninguna modificada. U52 y `GlobalExceptionHandlerTest` no hicieron falta.
+- **Evidencia (`docs/evidencias/rfc021-hotfix.txt`; HEAD `98ba61e`, 0 cambios sin commit, 17:40:47–17:45:18):** `ng build` 0; frontend 32/32 y 101/101; `mvn test` 149/149; Playwright 105/105 con `--workers=1`; batería 28 de 28, diff vacío contra el código de LB-12 corrido a las 17:21. `mvnw package` genera `backend-1.2.1.jar`.
+- **Fallo no repetido:** la corrida anterior del mismo HEAD (17:32:56–17:38:06) tuvo 1 fallo en Playwright: E09 a 360 px no encontró el formulario de acceso. La prueba pasa 50 de 50 al repetirla. Es compatible con H-053 (con el CDN retenido 8 s el formulario tarda 8 s), pero **no estoy seguro de que fuera la causa**.
+- **Fallos propios:** (1) en la primera versión de E14-4 usé un selector que no es el del acceso del administrador, y fallaba por la razón equivocada; lo corregí y repetí el "antes". (2) Escribí "52 ejecuciones" de E09 a 360 px en HALLAZGOS; eran 27, corregido antes del commit.
+- **Issues:** H-049 a H-060 = #74 a #85. T13 ya es H-024 (#24) y no se duplicó.
+- **Vuelta a `develop`:** un PR directo de `master` choca en `docs/BITACORA.md` (`git merge-tree` lo confirma). Probado en un clon temporal: con `merge=union` solo para ese archivo quedan las dos entradas (no se borra ninguna línea de `develop`; las dos entradas comparten una línea en blanco). Se propone la rama `merge/hotfix-rfc-021-a-develop`, como en RFC-010.
+- **Servidores:** arranqué y detuve por PID 3416, 24544, 19244 y 28784 (comprobados por puerto); los de las corridas los detuvo `correr.cjs`. **Ninguno quedó encendido** (8080 y 4200 libres). BD recargada (citas=21).
+- **Límites:** solo Chromium. Sin push, merge ni tags. `npm audit` no se corrió (decisión 6).
+
+#### Comandos para el usuario (PowerShell, una línea cada uno, en este orden)
+1) Ahora:
+```
+git push -u origin hotfix/rfc-021-alta-cita-segura
+```
+2) Ahora, PR a `master` (unir con **"Create a merge commit"**):
+```
+gh pr create --base master --head hotfix/rfc-021-alta-cita-segura --title "Hotfix v1.2.1: alta de citas segura (RFC-021)" --body "Hotfix de emergencia RFC-021 (LB-13). El alta de citas ignora el idCita y el estado del cuerpo, toma el dueno del token y valida la hora; Informes tolera citas con datos malos. Regresion: ng build 0; frontend 32/32 y 101/101; backend 149/149; Playwright 105/105; bateria 28 de 28. Back-out: volver a LB-12. Closes #74, closes #75, closes #76. Generated with Claude Code (https://claude.com/claude-code)"
+```
+3) **DESPUÉS del merge del paso 2**, tags (solo los crea si el último commit de `master` es el merge del hotfix):
+```
+git checkout master; git pull; if ((git log -1 --format=%s) -match "hotfix/rfc-021") { git tag -a LB-13 -m "LB-13: version 1.2.1 (RFC-021)"; git tag -a v1.2.1 -m "v1.2.1 - Alta de citas segura"; git push origin LB-13 v1.2.1 } else { "El ultimo commit no es el merge del hotfix: no se crearon tags" }
+```
+4) **DESPUÉS de los tags**, Release:
+```
+$t = [IO.File]::ReadAllText("$PWD\CHANGELOG.md", [Text.Encoding]::UTF8); $n = (($t -split '(?m)^## \[1\.2\.1\][^\r\n]*\r?\n')[1] -split '(?m)^---\s*$')[0].Trim(); [IO.File]::WriteAllText("$env:TEMP\notas-v1.2.1.md", $n, (New-Object Text.UTF8Encoding $false)); gh release create v1.2.1 --verify-tag --latest --title "v1.2.1 - Alta de citas segura" --notes-file "$env:TEMP\notas-v1.2.1.md"
+```
+5) **DESPUÉS del merge del paso 2**, `master` a `develop` por una rama de merge (prepara y sube la rama):
+```
+git fetch origin; git checkout --no-track -b merge/hotfix-rfc-021-a-develop origin/develop; Set-Content "$env:TEMP\union.txt" "docs/BITACORA.md merge=union"; git -c core.attributesFile="$env:TEMP\union.txt" merge --no-edit origin/master; if ($LASTEXITCODE -eq 0) { git push -u origin merge/hotfix-rfc-021-a-develop } else { "Hay conflictos: no se subio nada" }
+```
+6) **DESPUÉS del paso 5**, PR a `develop` (unir con merge commit):
+```
+gh pr create --base develop --head merge/hotfix-rfc-021-a-develop --title "Merge master (v1.2.1) en develop" --body "Devuelve a develop el hotfix RFC-021 (v1.2.1, LB-13). Conserva en docs/BITACORA.md la entrada de la auditoria y la del hotfix. Generated with Claude Code (https://claude.com/claude-code)"
+```
+
+### [2026-12-01 18:13] RFC-021 (hotfix): puntos del /code-review del PR #86; causa y plan, antes de tocar código
+- **Pedido del usuario (chat):** un `/code-review` del PR #86 (abierto, sin merge, `acb4176`) no encontró bloqueos, pero sí 5 puntos que el usuario decidió atender antes del merge: (1) rechazar en el alta fecha nula o inválida y `id_medico` nulo; (2) mostrar en Registrar cita el mensaje del servidor también con 400; (3) aviso en el log con el id de la cita cuyo dato malo se descarta en Informes; (4) ajustar U137 y U139, pruebas nuevas de esta RFC (modificarlas está autorizado por el pedido); (5) registrar sin corregir la edición del administrador que acepta horas malas y el estado Pendiente fijo en el id 1. Sin push, merge ni tags; sin tocar las fechas de reserva (P13, P22, P26 y P27).
+- **Por qué ocurre (causa):**
+  1. La doble reserva la impide `UNIQUE (id_medico, fecha_cita, hora_cita, slot_activo)`, y una UNIQUE de MySQL admite varias filas si alguna de sus columnas es NULL. RFC-021 cerró el NULL de la hora; `fecha_cita` e `id_medico` también admiten NULL y el servidor no los valida.
+  2. `registrar-cita.component.ts` solo lee `err.error.message` cuando el estado es 409; cualquier otro cae en "Error al registrar cita".
+  3. `ReporteController.resumen` reemplaza el dato malo por `null` sin dejar rastro, y la consulta ni siquiera trae `idCita`.
+  4. U139 acepta cualquier `RuntimeException` (un `NullPointerException` la haría pasar). U137 busca una especialidad con menos de 5 citas entre los datos existentes, y su comentario decía que el alta ya no deja entrar los datos malos, lo que no era cierto con la fecha nula (ni lo es con el `PUT` del administrador).
+- **Plan:** primero las pruebas (U137 y U139 ajustadas, U140 en adelante, unitaria del frontend y E14-5 y E14-6) contra el código de `acb4176`; después la corrección.
+
+### [2026-12-01 18:28–18:53] RFC-021 (hotfix): puntos del /code-review del PR #86 implementados y verificados
+- **Qué se cambió (commit `53cf271`, 18:45:27):** `CitaService.crearCita` rechaza con `DatosCitaInvalidosException` (400) el médico nulo y la fecha nula o que no es del calendario, con la regla nueva `services/FechaCita` (AAAA-MM-DD, años 1000 a 9999, el rango de `DATE`); `registrar-cita.component.ts` muestra el `message` del 400 y conserva lo escrito; la consulta del resumen trae `idCita` y `ReporteController` registra un `WARN` con el id, la fecha y la hora de la cita cuyo dato deja vacío. Pruebas: U137 y U139 ajustadas (antes / después / por qué en `PRUEBAS.md`), U140 a U148, E14-5 y E14-6.
+- **Alternativas descartadas:** en `docs/rfc/RFC-021.md` ("Ajustes del `/code-review`"). Las fechas pasadas y en domingo siguen aceptándose (H-052; U146 lo comprueba), así que P13, P22, P26 y P27 no cambian.
+- **Pendientes registrados sin corregir:** H-061 (`PUT` del administrador acepta datos malos y se salta igual la doble reserva) y H-062 (Pendiente fijo en el id 1, como H-023). Sus issues no se crearon.
+- **Evidencia (`docs/evidencias/rfc021-hotfix.txt`, sección 7):** antes, con `acb4176`: 38 de 87 fallan en el backend (U142: "expected: <0> but was: <2>", dos citas en el mismo hueco), 1 de 2 en el frontend y 4 de 10 en E14. Después: 87/87. Regresión aislada (HEAD `53cf271`, 0 cambios sin commit, 18:45:35–18:50:24): `ng build` 0; frontend 32/32 y 103/103; `mvn test` 186/186; Playwright 109/109 con `--workers=1`; batería 28 de 28 (diff vacío contra la regresión 2 de las 17:40).
+- **Fallos propios:** (1) la primera E14-6 buscaba "Medicina General" por etiqueta exacta y se agotaba a los 30 s (fallaba por la razón equivocada); corregida y repetido el "antes". (2) Al diagnosticarla con `DEBUG=pw:api`, la salida de la sesión mostró un token local del administrador de prueba (localhost, vence en 2 horas); no quedó en el repositorio. (3) Un primer intento de correr la unitaria del frontend sin `--ts-config=tsconfig.unitarias.json` no compiló por specs antiguas ajenas (`auth.spec.ts`, `usuario.spec.ts`), no por este cambio.
+- **No estoy seguro de:** si algún cliente fuera de este repositorio envía fechas en otro formato que MySQL aceptaba (por ejemplo, `2099/12/24` o `20991224`); ahora reciben 400. Ninguna pantalla, prueba ni la batería lo hace.
+- **Servidores:** arranqué un backend (java, PID 33096, 8080) y un `ng serve` (node, PID 28100, 4200) para el "antes" de E14; comprobados por puerto y nombre, los detuve con `taskkill /PID <n> /T /F` a las 18:44. Los de la regresión (9164 y 16660) los arrancó y detuvo `correr.cjs`. **Ninguno quedó encendido** (8080 y 4200 libres); BD recargada (citas=21).
+- **Límites:** sin push, merge ni tags. El texto del PR #86 todavía cita la regresión anterior (149 y 105).
+
+#### Comandos para el usuario (PowerShell, una línea cada uno)
+1) Subir los commits nuevos al PR #86:
+```
+git push origin hotfix/rfc-021-alta-cita-segura
+```
+2) Opcional, actualizar el texto del PR #86 con la regresión nueva:
+```
+gh pr edit 86 --body "Hotfix de emergencia RFC-021 (LB-13). El alta de citas ignora el idCita y el estado del cuerpo, toma el dueno del token y valida medico, fecha y hora; Registrar cita muestra el mensaje del 400; Informes tolera citas con datos malos y deja un aviso en el log. Incluye los ajustes de un /code-review (H-061 y H-062 quedan registrados sin corregir). Regresion: ng build 0; frontend 32/32 y 103/103; backend 186/186; Playwright 109/109; bateria 28 de 28. Back-out: volver a LB-12. Closes #74, closes #75, closes #76. Generated with Claude Code (https://claude.com/claude-code)"
+```
+Los pasos 3 a 6 de la entrada de las 17:20 (tags, Release y vuelta a `develop`) no cambian.
+
+### [2026-12-02 17:25] Hotfix v1.2.2 (LB-14): los ajustes del /code-review de RFC-021 que no entraron en v1.2.1; causa y plan
+- **Pedido del usuario (chat):** el PR #86 se unió a `master` como v1.2.1 sin los ajustes del `/code-review` (commits `53cf271`, código y pruebas, y `e9ca72c`, documentación), que quedaron solo en la rama local `hotfix/rfc-021-alta-cita-segura`. Publicarlos como hotfix complementario **v1.2.2 (LB-14)** en la rama `hotfix/rfc-021-ajustes-code-review` desde `master`: solo esos 2 commits, la versión y la documentación corregida. No mover ni borrar `v1.2.1` ni `LB-13`. Sin push, merge ni tags.
+- **Por qué pasó (causa):** la entrada de las 18:28–18:53 del 2026-12-01 dejó como paso 1 `git push origin hotfix/rfc-021-alta-cita-segura`, para subir `53cf271` y `e9ca72c` al PR #86. Ese push no se hizo antes de unir el PR, así que GitHub unió la cabeza que tenía (`acb4176`). Evidencia (2026-12-02 17:25): `gh pr view 86` → `headRefOid` `acb4176…`, `mergedAt` 2026-12-02T22:15:21Z (17:15:21 hora local), `mergeCommit` `41c1e01`; `git branch -r --contains 53cf271` → vacío; `LB-13` y `v1.2.1` apuntan a `41c1e01`; el Release "v1.2.1 - Alta de citas segura" se publicó a las 22:23:19Z.
+- **Qué quedó mal en la documentación:** lo que está en `master` (escrito en `acb4176`) describe bien la v1.2.1. Pero `e9ca72c` reescribe la sección 1.2.1 del `CHANGELOG.md`, la RFC-021, `PRUEBAS.md` y `ELEMENTOS_CONFIGURACION.md` como si los ajustes fueran parte de la v1.2.1 ("aún sin merge", "antes del merge"). Al traerlo a esta rama hay que corregirlo: los ajustes son la v1.2.2. Además, `CHANGELOG.md` y H-053 reservaban "v1.2.2 (LB-14)" para RFC-022, número que ahora usa este hotfix.
+- **Consecuencia en las pruebas:** U137 y U139 eran pruebas nuevas, sin merge, cuando se ajustaron. Hoy están en `master` (v1.2.1), así que esta rama **modifica pruebas que ya existen en una versión publicada**. Lo autoriza el pedido de hoy (incorporar el contenido de `53cf271`); el cambio es el mismo que se describió el 2026-12-01 (antes / después / por qué en `PRUEBAS.md`).
+- **Plan:** `cherry-pick` de `53cf271` y `e9ca72c` (aplicaron sin conflictos, quedaron como `db65229` y `c41a50f`); versión 1.2.2 en `backend/pom.xml`, `frontend/package.json` y `frontend/package-lock.json` (solo las líneas 3 y 9; las demás "1.2.1" del lock son dependencias, como `is-regex`); regresión aislada; documentación.
+- **Alternativas descartadas:** mover `v1.2.1`/`LB-13` al commit con los ajustes (lo prohíbe el pedido y cambiaría una versión publicada); un `merge` de la rama vieja (traería su historia, con mensajes que dicen "antes del merge"; el `cherry-pick` es más limpio y deja los mismos cambios); reescribir el texto ya publicado del Release v1.2.1 (es correcto: no menciona los ajustes).
+
+### [2026-12-02 17:25–17:33] Hotfix v1.2.2 (LB-14): implementado y verificado
+- **Qué se cambió:** `db65229` y `c41a50f` (`cherry-pick` de `53cf271` y `e9ca72c`, sin cambios en el código ni en las pruebas respecto de esos commits); `99c0012` (registro); `f3f7885` (versión 1.2.2); y la documentación: `CHANGELOG.md` (sección 1.2.2 nueva; la 1.2.1 vuelve al texto publicado, con una nota de que salió sin los ajustes, y "Pruebas" vuelve a la regresión de `98ba61e`), `docs/rfc/RFC-021.md` (LB-14, ramas, estatus, back-out de v1.2.2, historial y "Pruebas existentes modificadas"), `HALLAZGOS.md` (H-053 ya no reserva v1.2.2; la nota del alta dice que se publica en v1.2.2), `PRUEBAS.md` (U137 y U139 ya estaban en `master`; resultados de v1.2.2), `ELEMENTOS_CONFIGURACION.md` (v1.2.1 publicada, v1.2.2 en preparación, versión de EC-01, EC-02, EC-05, EC-06 y EC-20) y la evidencia (sección 8).
+- **Evidencia (`docs/evidencias/rfc021-hotfix.txt`, sección 8):** regresión aislada con `correr.cjs` (HEAD `f3f7885`, 0 cambios sin commit, 17:26:25–17:31:36): `ng build` 0; frontend 32/32 y 103/103; `mvn test` 186/186 ("Building centro_valdiviezo 1.2.2"); Playwright 109/109 con `--workers=1`; batería P01–P28 con la BD recargada: 28 de 28, con diff vacío contra la corrida de `53cf271` del 2026-12-01.
+- **Pendiente de decidir (usuario):** el número de RFC-022 (antes "v1.2.2, LB-14"); quedó "versión por definir". `develop` todavía no tiene la v1.2.1 (`git merge-base --is-ancestor 41c1e01 origin/develop` → no): la vuelta a `develop` de abajo lleva la v1.2.1 y la v1.2.2 juntas. La rama local `hotfix/rfc-021-alta-cita-segura` conserva `53cf271` y `e9ca72c` sin subir; no hace falta subirla (su PR ya está unido).
+- **Servidores:** no arranqué ninguno por mi cuenta. Los de la regresión (backend 29604 y frontend 28388) los arrancó y detuvo `correr.cjs`. **Ninguno quedó encendido** (8080 y 4200 libres); BD recargada (citas=21).
+- **Límites:** sin push, merge ni tags; `v1.2.1` y `LB-13` no se tocaron. Solo Chromium.
+
+#### Comandos para el usuario (CMD de Windows, uno por línea, en este orden)
+1) Subir la rama y abrir el PR a `master` (unir con **"Create a merge commit"**):
+```
+git push -u origin hotfix/rfc-021-ajustes-code-review
+gh pr create --base master --head hotfix/rfc-021-ajustes-code-review --title "Hotfix v1.2.2: ajustes del code-review de RFC-021" --body "Hotfix complementario v1.2.2 (LB-14). La v1.2.1 salio sin los ajustes del code-review del PR 86 porque no se subieron antes del merge. Agrega: fecha y medico obligatorios al reservar (400), Registrar cita muestra el mensaje del 400 e Informes deja un aviso en el log. H-061 y H-062 siguen sin corregir. Regresion: ng build 0; frontend 32/32 y 103/103; backend 186/186; Playwright 109/109; bateria 28 de 28. Back-out: volver a LB-13. Generated with Claude Code (https://claude.com/claude-code)"
+```
+2) **Después del merge**, ver el último commit de `master`: debe ser "Merge pull request #… from BrayanH0/hotfix/rfc-021-ajustes-code-review". Si no lo es, **no** sigas con los tags.
+```
+git checkout master
+git pull
+git log -1 --oneline
+```
+3) Tags y Release:
+```
+git tag -a LB-14 -m "LB-14: version 1.2.2 (ajustes del code-review de RFC-021)"
+git tag -a v1.2.2 -m "v1.2.2 - Ajustes del alta de citas"
+git push origin LB-14 v1.2.2
+gh release create v1.2.2 --verify-tag --latest --title "v1.2.2 - Ajustes del alta de citas" --notes "Hotfix complementario de RFC-021: agrega los ajustes del code-review que no entraron en v1.2.1. Al reservar, la fecha valida y el medico son obligatorios (evita dos reservas en el mismo horario); Registrar cita muestra el motivo del rechazo; Informes deja un aviso en el registro con el numero de la cita con datos malos. Detalle en CHANGELOG.md."
+```
+4) `master` a `develop` con una rama de merge:
+```
+git fetch origin
+git checkout --no-track -b merge/hotfix-v1.2.2-a-develop origin/develop
+git merge --no-edit origin/master
+```
+Si el merge dice `CONFLICT (content): Merge conflict in docs/BITACORA.md` (es lo esperado):
+   1. Abre `docs/BITACORA.md` en VS Code. Al final verás el bloque del conflicto: arriba (`<<<<<<< HEAD`) la entrada de la auditoría de `develop` y abajo (`>>>>>>> origin/master`) las entradas de los hotfix.
+   2. Haz clic en **"Accept Both Changes"** (aceptar ambos) en cada bloque y guarda. Se conservan las dos partes.
+   3. Comprueba que no quedan marcas (no debe imprimir nada): `findstr /n /c:"<<<<<<<" /c:">>>>>>>" docs\BITACORA.md`
+   4. Cierra el merge:
+```
+git add docs/BITACORA.md
+git commit --no-edit
+```
+Luego (haya habido conflicto o no):
+```
+git push -u origin merge/hotfix-v1.2.2-a-develop
+gh pr create --base develop --head merge/hotfix-v1.2.2-a-develop --title "Merge master (v1.2.1 y v1.2.2) en develop" --body "Devuelve a develop los hotfix RFC-021 v1.2.1 (LB-13) y v1.2.2 (LB-14). En docs/BITACORA.md se conservan la entrada de la auditoria y las de los hotfix. Generated with Claude Code (https://claude.com/claude-code)"
+```
+Ese PR también se une con **"Create a merge commit"**.
