@@ -9,6 +9,38 @@ Las versiones siguen el formato MAYOR.MENOR.PARCHE:
 
 ---
 
+## [1.2.1] — rama `hotfix/rfc-021-alta-cita-segura` (2026-12-01; se publica al unirla a `master`)
+
+Línea base: **LB-13**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.1`. Versión anterior: `1.2.0` (LB-12). Corrección de emergencia (RFC-021).
+
+### Seguridad
+- **Nadie puede quedarse con la cita de otra persona** (RFC-021; H-049). Al reservar, el servidor crea siempre una cita nueva y el dueño es quien inició sesión.
+- **Toda cita nueva nace Pendiente** (RFC-021; H-050). Antes el paciente podía crearla como Atendida y los ingresos subían sin que hubiera atención.
+
+### Correcciones
+- **Las horas que no existen se rechazan** (RFC-021; H-051). Una hora vacía o como 25:00 recibe el mensaje "La hora de la cita es obligatoria y debe estar entre 00:00 y 23:59."
+- **Informes se muestra aunque haya una cita con datos malos** (RFC-021; H-051). Esa cita aparece con la fecha o la hora vacía; antes toda la tabla quedaba sin datos.
+
+### Issues que se cierran con esta versión
+| Issue | Hallazgo | Qué era | Lo resuelve |
+|---|---|---|---|
+| #74 | H-049 | El alta de citas puede modificar una cita existente | RFC-021 |
+| #75 | H-050 | El paciente elige el estado de su cita | RFC-021 |
+| #76 | H-051 | Una hora nula o inválida deja Informes sin resumen | RFC-021 |
+
+### Antes de actualizar
+- No hay variables de entorno nuevas, ni cambios en la base de datos ni en las dependencias. Basta con reemplazar el backend y el frontend.
+
+### Lo que sigue pendiente
+- **RFC-022** (demostración sin red, H-053) irá en la v1.2.2 (LB-14).
+- El servidor todavía acepta fechas pasadas, domingos y horas fuera de los turnos (H-052), y "Registrar Cita" se queda sin horarios si ya existe una cita con hora vacía ese día (H-037).
+- Los demás hallazgos altos de la auditoría están en `docs/HALLAZGOS.md` (H-054 a H-060, y H-024).
+
+### Pruebas de esta versión
+Regresión aislada sobre la rama (HEAD `98ba61e`, 2026-12-01 17:40:47 a 17:45:18): `ng build` sin errores; frontend **32/32 y 101/101**; backend **149/149**; Playwright **105/105** (`--workers=1`); batería P01–P28 con la BD recargada: **28 de 28**, con la misma salida que la v1.2.0. Una corrida anterior del mismo código tuvo 1 fallo no repetido en Playwright (E09, la página de acceso no cargó; causa no confirmada). Los 3 ataques fallan como pruebas con el código de la v1.2.0 y pasan con este. Evidencia: `docs/evidencias/rfc021-hotfix.txt`.
+
+---
+
 ## [1.2.0] — rama `release/1.2` (2026-11-30; se publica al unirla a `master`)
 
 Línea base: **LB-12**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.0`. Versión anterior: `1.1.0` (LB-11).

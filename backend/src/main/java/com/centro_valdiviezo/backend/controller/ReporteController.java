@@ -4,6 +4,7 @@ import com.centro_valdiviezo.backend.dto.CitaResumenDTO;
 import com.centro_valdiviezo.backend.dto.IngresosMensualesDTO;
 import com.centro_valdiviezo.backend.dto.ReporteDashboardDTO;
 import com.centro_valdiviezo.backend.repository.CitaRepository;
+import com.centro_valdiviezo.backend.services.HoraCita;
 import com.centro_valdiviezo.backend.services.ICitaService;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,22 +59,17 @@ public class ReporteController {
         // I will implement a native query in the repository.
         return citaRepository.findResumenCitasPorEspecialidad().stream()
                 .map(obj -> {
-                    // Handle Date conversion
-                    LocalDate fecha;
+                    // RFC-021: una cita con fecha nula, u hora nula o fuera del día, sale con ese campo vacío;
+                    // no impide ver las demás ni se esconde
+                    LocalDate fecha = null;
                     if (obj[3] instanceof java.sql.Date) {
                         fecha = ((java.sql.Date) obj[3]).toLocalDate();
-                    } else {
+                    } else if (obj[3] != null) {
                         // Fallback or assuming it might be Date or similar
                         fecha = java.sql.Date.valueOf(obj[3].toString()).toLocalDate();
                     }
 
-                    // Handle Time conversion
-                    LocalTime hora;
-                    if (obj[4] instanceof java.sql.Time) {
-                        hora = ((java.sql.Time) obj[4]).toLocalTime();
-                    } else {
-                        hora = java.sql.Time.valueOf(obj[4].toString()).toLocalTime();
-                    }
+                    LocalTime hora = HoraCita.interpretar((String) obj[4]).orElse(null);
 
                     return new CitaResumenDTO(
                             (String) obj[0], // Especialidad

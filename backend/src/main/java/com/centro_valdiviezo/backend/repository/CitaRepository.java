@@ -25,9 +25,11 @@ public interface CitaRepository extends JpaRepository<Cita, Integer> {
                         "WHERE c.estado_cita = 4", nativeQuery = true)
         Double sumTotalIngresos();
 
+        // RFC-021: la hora sale como texto; el controlador JDBC falla al leer como Time un valor fuera del día (25:00:00)
         @Query(value = "SELECT * FROM (" +
                         "   SELECT e.nombre_especialidad, CONCAT(p.nombres, ' ', p.apellidos) as paciente, " +
-                        "          CONCAT(m.nombres, ' ', m.apellidos) as medico, c.fecha_cita, c.hora_cita, " +
+                        "          CONCAT(m.nombres, ' ', m.apellidos) as medico, c.fecha_cita, " +
+                        "          CAST(c.hora_cita AS CHAR(10)) as hora_cita, " +
                         "          ROW_NUMBER() OVER (PARTITION BY e.id_especialidad ORDER BY c.fecha_cita DESC, c.hora_cita DESC) as rn "
                         +
                         "   FROM Cita c " +

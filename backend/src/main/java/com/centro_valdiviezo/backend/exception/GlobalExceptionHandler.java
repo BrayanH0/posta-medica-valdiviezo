@@ -42,6 +42,13 @@ public class GlobalExceptionHandler {
     // Mismo texto que el 403 de WebSecurityConfig
     static final String MENSAJE_SIN_PERMISO = "No tiene permiso para este recurso";
 
+    // RFC-021: datos de la cita no válidos -> 400 con el mensaje de la regla que no se cumplió
+    @ExceptionHandler(DatosCitaInvalidosException.class)
+    public ResponseEntity<Map<String, String>> handleDatosCitaInvalidos(DatosCitaInvalidosException ex) {
+        log.warn("Alta de cita rechazada: {}", ex.getMessage());
+        return new ResponseEntity<>(Map.of("message", ex.getMessage(), "status", "error"), HttpStatus.BAD_REQUEST);
+    }
+
     // RFC-012: la BD rechazó una segunda cita activa en el mismo horario -> 409 con un mensaje propio, sin texto SQL.
     // Cualquier otra violación de integridad sigue igual que antes (500, por handleRuntimeException).
     @ExceptionHandler(DataIntegrityViolationException.class)
