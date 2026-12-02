@@ -16,11 +16,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.centro_valdiviezo.backend.exception.DatosCitaInvalidosException;
 import com.centro_valdiviezo.backend.model.Cita;
 import com.centro_valdiviezo.backend.repository.CitaRepository;
 import com.centro_valdiviezo.backend.repository.Estado_CitaRepository;
 
-// RFC-021 (U138 y U139): CitaService.crearCita protege por sí solo, sin depender del controlador.
+// RFC-021 (U138 a U141): CitaService.crearCita protege por sí solo, sin depender del controlador.
 @ExtendWith(MockitoExtension.class)
 class CitaServiceAltaTest {
 
@@ -66,13 +67,38 @@ class CitaServiceAltaTest {
         assertEquals("m", c.getMotivo());
     }
 
+    private void seRechaza(Cita c, String mensaje) {
+        DatosCitaInvalidosException e = assertThrows(DatosCitaInvalidosException.class, () -> service.crearCita(c));
+
+        assertEquals(mensaje, e.getMessage());
+        verify(citaRepository, never()).save(any());
+    }
+
     // U139
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = { "", "25:00", "24:00:00", "-01:00:00", "23:59:59.9", "abc" })
     void conHoraInvalidaNoGuarda(String hora) {
-        assertThrows(RuntimeException.class, () -> service.crearCita(cita(hora)));
+        seRechaza(cita(hora), "La hora de la cita es obligatoria y debe estar entre 00:00 y 23:59.");
+    }
 
-        verify(citaRepository, never()).save(any());
+    // U140
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = { "", "2099-02-29", "2099-13-01", "0000-00-00", "2099-1-1", "abc" })
+    void conFechaInvalidaNoGuarda(String fecha) {
+        Cita c = cita("08:00:00");
+        c.setFecha_cita(fecha);
+
+        seRechaza(c, "La fecha de la cita es obligatoria y debe ser una fecha válida (AAAA-MM-DD).");
+    }
+
+    // U141
+    @Test
+    void sinMedicoNoGuarda() {
+        Cita c = cita("08:00:00");
+        c.setId_medico(null);
+
+        seRechaza(c, "El médico de la cita es obligatorio.");
     }
 }

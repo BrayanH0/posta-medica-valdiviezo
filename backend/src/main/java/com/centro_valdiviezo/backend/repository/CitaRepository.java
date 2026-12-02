@@ -29,7 +29,7 @@ public interface CitaRepository extends JpaRepository<Cita, Integer> {
         @Query(value = "SELECT * FROM (" +
                         "   SELECT e.nombre_especialidad, CONCAT(p.nombres, ' ', p.apellidos) as paciente, " +
                         "          CONCAT(m.nombres, ' ', m.apellidos) as medico, c.fecha_cita, " +
-                        "          CAST(c.hora_cita AS CHAR(10)) as hora_cita, " +
+                        "          CAST(c.hora_cita AS CHAR(10)) as hora_cita, c.idCita, " +
                         "          ROW_NUMBER() OVER (PARTITION BY e.id_especialidad ORDER BY c.fecha_cita DESC, c.hora_cita DESC) as rn "
                         +
                         "   FROM Cita c " +

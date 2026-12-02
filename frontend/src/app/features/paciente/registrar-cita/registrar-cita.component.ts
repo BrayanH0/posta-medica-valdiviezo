@@ -134,6 +134,11 @@ export class RegistrarCitaComponent implements OnInit {
                  this.cargarHorarios();
                  return;
              }
+             if (err?.status === 400 && err.error?.message) {
+                 // RFC-021: el servidor rechazó un dato de la cita; su mensaje dice cuál. Lo escrito se conserva para corregirlo
+                 alert(err.error.message);
+                 return;
+             }
              alert('Error al registrar cita');
         }
     });

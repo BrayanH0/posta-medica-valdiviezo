@@ -1,24 +1,31 @@
 package com.centro_valdiviezo.backend;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -29,16 +36,21 @@ import com.centro_valdiviezo.backend.seguridad.TokenUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-// RFC-021 (U128 a U137): alta de citas segura, con el contexto completo de Spring y la BD real
+// RFC-021 (U128 a U137 y U142 a U146): alta de citas segura, con el contexto completo de Spring y la BD real
 // (necesita MySQL con database/BDPostaMedica.sql cargada, igual que U94). Reproduce los 3 ataques:
-// apropiarse de una cita con su idCita, elegir el estado y guardar una hora que no es del día.
-// Usa motivos propios ("RFC-021 ...") y borra sus citas antes y después.
+// apropiarse de una cita con su idCita, elegir el estado y guardar una hora que no es del día; y la doble
+// reserva con la fecha o el médico nulos (del /code-review del PR #86).
+// Usa motivos, especialidad y médico propios ("RFC-021 ...") y los borra antes y después.
 @SpringBootTest
 @AutoConfigureMockMvc
+@ExtendWith(OutputCaptureExtension.class)
 class CitaAltaSeguraIntegracionTest {
 
     private static final String FECHA = "2099-12-24";
     private static final String MOTIVO = "RFC-021 integracion";
+    private static final String ESPECIALIDAD = "RFC-021 integracion";
+    private static final String CMP = "RFC021-PRUEBA";
+    private static final String DNI_MEDICO_PROPIO = "RFC00021"; // no es un DNI real: no coincide con ningún otro
     private static final int VICTIMA = 1;
     private static final int ATACANTE = 2;
     private static final int MEDICO = 1;
@@ -60,6 +72,8 @@ class CitaAltaSeguraIntegracionTest {
     @AfterEach
     void limpiar() {
         jdbc.update("DELETE FROM Cita WHERE motivo LIKE ?", MOTIVO + "%");
+        jdbc.update("DELETE FROM Medico WHERE cmp = ?", CMP);
+        jdbc.update("DELETE FROM Especialidad WHERE nombre_especialidad = ?", ESPECIALIDAD);
     }
 
     // --- Ayudas ---
@@ -230,40 +244,112 @@ class CitaAltaSeguraIntegracionTest {
         assertEquals(hora, reservada(ATACANTE, cuerpoDeCita(ATACANTE, hora)).get("hora_cita").asText());
     }
 
-    // U137: Informes responde aunque en la BD ya haya citas con datos malos, sin esconderlas ni tocar las demás.
-    // Se insertan por SQL porque el alta ya no las deja entrar.
+    // --- Informes con citas malas que ya están en la BD ---
+
+    // Especialidad y médico propios: en el resumen esa especialidad solo tiene las 2 citas de la prueba.
+    // La clave no es un hash, así que nadie puede entrar con este médico.
+    private int crearMedicoPropio() {
+        jdbc.update("INSERT INTO Especialidad (nombre_especialidad, precio) VALUES (?, 0)", ESPECIALIDAD);
+        jdbc.update("INSERT INTO Medico (nombres, apellidos, cmp, dni, clave, id_especialidad) SELECT 'Prueba', 'RFC-021', ?, ?, 'sin acceso', "
+                + "id_especialidad FROM Especialidad WHERE nombre_especialidad = ?", CMP, DNI_MEDICO_PROPIO, ESPECIALIDAD);
+        return jdbc.queryForObject("SELECT id_medico FROM Medico WHERE cmp = ?", Integer.class, CMP);
+    }
+
+    private int insertarCita(int medico, String fecha, String hora, String sufijo) {
+        jdbc.update("INSERT INTO Cita (id_paciente, id_medico, fecha_cita, hora_cita, motivo, estado_cita) VALUES (?, ?, ?, ?, ?, ?)",
+                VICTIMA, medico, fecha, hora, MOTIVO + sufijo, PENDIENTE);
+        return jdbc.queryForObject("SELECT idCita FROM Cita WHERE motivo = ?", Integer.class, MOTIVO + sufijo);
+    }
+
+    // U137: Informes responde aunque en la BD haya citas con datos malos, sin esconderlas ni tocar las demás.
+    // Se insertan por SQL: el alta las rechaza (U134 y U142 a U144), pero pueden existir de antes o venir del PUT del
+    // administrador, que no valida. U145: cada cita mala deja un aviso con su id en el log; la sana, no.
     @ParameterizedTest
-    @ValueSource(strings = { "hora nula", "25:00:00", "-01:00:00", "838:59:59", "fecha nula", "fecha y hora nulas" })
-    void elResumenRespondeConCitasMalasEnLaBd(String caso) throws Exception {
-        String sana = MOTIVO + " sana";
-        jdbc.update("INSERT INTO Cita (id_paciente, id_medico, fecha_cita, hora_cita, motivo, estado_cita) VALUES (?, ?, ?, ?, ?, ?)",
-                VICTIMA, MEDICO, "2099-12-25", "08:40:00", sana, PENDIENTE);
-        boolean fechaNula = caso.startsWith("fecha");
-        boolean horaNula = caso.contains("hora");
-        // Con fecha nula MySQL la ordena al final: va a la especialidad con menos citas para que entre en sus 5 últimas
-        int medico = !fechaNula ? MEDICO : jdbc.queryForObject("SELECT MIN(m.id_medico) FROM Medico m "
-                + "LEFT JOIN Cita c ON c.id_medico = m.id_medico GROUP BY m.id_especialidad "
-                + "HAVING COUNT(c.idCita) < 5 ORDER BY COUNT(c.idCita) LIMIT 1", Integer.class);
-        jdbc.update("INSERT INTO Cita (id_paciente, id_medico, fecha_cita, hora_cita, motivo, estado_cita) VALUES (?, ?, ?, ?, ?, ?)",
-                ATACANTE, medico, fechaNula ? null : FECHA, horaNula ? null : fechaNula ? "09:00:00" : caso, MOTIVO + " mala", PENDIENTE);
+    @CsvSource(nullValues = "NULL", value = { "2099-12-24, NULL", "2099-12-24, 25:00:00", "2099-12-24, -01:00:00",
+            "2099-12-24, 838:59:59", "NULL, 09:00:00", "NULL, NULL" })
+    void elResumenRespondeConCitasMalasEnLaBd(String fecha, String hora, CapturedOutput log) throws Exception {
+        int medico = crearMedicoPropio();
+        int sana = insertarCita(medico, "2099-12-25", "08:40:00", " sana");
+        int mala = insertarCita(medico, fecha, hora, " mala");
 
         MockHttpServletResponse r = enviar(get("/api/reportes/resumen"), 1, "administrador");
         assertEquals(200, r.getStatus(), r.getContentAsString());
-        JsonNode filas = json.readTree(r.getContentAsString());
 
-        boolean haySana = false;
-        boolean hayMala = false;
-        for (JsonNode f : filas) {
-            haySana |= "2099-12-25".equals(f.path("fecha").asText()) && "08:40:00".equals(f.path("hora").asText());
-            boolean fechaEsperada = fechaNula ? f.path("fecha").isNull() : FECHA.equals(f.path("fecha").asText());
-            boolean horaEsperada = fechaNula && !horaNula ? "09:00:00".equals(f.path("hora").asText()) : f.path("hora").isNull();
-            hayMala |= fechaEsperada && horaEsperada;
+        // De la más reciente a la más antigua; MySQL deja al final la fecha nula
+        List<String> propias = new ArrayList<>();
+        for (JsonNode f : json.readTree(r.getContentAsString())) {
+            if (ESPECIALIDAD.equals(f.path("especialidad").asText())) {
+                propias.add(f.path("fecha").asText() + " " + f.path("hora").asText());
+            }
         }
-        assertTrue(haySana, filas.toString());
-        assertTrue(hayMala, filas.toString());
+        String horaVisible = "09:00:00".equals(hora) ? hora : "null";
+        assertEquals(List.of("2099-12-25 08:40:00", fecha + " " + horaVisible), propias);
+
+        assertTrue(log.getAll().contains("la cita " + mala + " "), "falta el aviso de la cita mala");
+        assertFalse(log.getAll().contains("la cita " + sana + " "), "aviso de una cita sana");
         for (String ruta : new String[] { "/api/reportes/dashboard", "/api/reportes/ingresosMensuales",
                 "/api/cita/porEstado", "/api/cita/porEspecialidad" }) {
             assertEquals(200, enviar(get(ruta), 1, "administrador").getStatus(), ruta);
         }
+    }
+
+    // --- Doble reserva con NULL: la UNIQUE (médico, fecha, hora, activo) admite filas repetidas si una columna es NULL ---
+
+    private void seRechaza(int idPaciente, Map<String, Object> cuerpo, String mensaje) throws Exception {
+        MockHttpServletResponse r = reservar(idPaciente, cuerpo);
+        String texto = r.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+
+        assertEquals(400, r.getStatus(), texto);
+        assertEquals("error", json.readTree(texto).get("status").asText());
+        assertEquals(mensaje, json.readTree(texto).get("message").asText());
+        assertEquals(0, citasDeLaPrueba());
+    }
+
+    // U142: dos pacientes piden el mismo hueco con la fecha o el médico nulos, o sin el campo. Primero los dos envíos,
+    // para que con el código anterior se vea la doble reserva completa.
+    @ParameterizedTest
+    @CsvSource({ "fecha_cita, true", "fecha_cita, false", "id_medico, true", "id_medico, false" })
+    void conFechaOMedicoNulosNoHayDobleReserva(String campo, boolean enviarNulo) throws Exception {
+        for (int paciente : new int[] { VICTIMA, ATACANTE }) {
+            Map<String, Object> cuerpo = cuerpoDeCita(paciente, "13:00:00");
+            cuerpo.remove(campo);
+            if (enviarNulo) {
+                cuerpo.put(campo, null);
+            }
+            reservar(paciente, cuerpo);
+        }
+
+        assertEquals(0, citasDeLaPrueba(), "citas guardadas en el mismo hueco");
+    }
+
+    // U143
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = { "", "   ", "2099-02-29", "2099-04-31", "2099-13-01", "2099-00-10", "2099-12-00", "0000-00-00", "0000-01-01",
+            "2099-1-1", "20991224", "2099/12/24", "24-12-2099", "2099-12-24T10:00", " 2099-12-24", "2099-12-24 ", "+12099-12-24", "abc" })
+    void unaFechaNulaOInvalidaSeRechazaConMensajeClaroYNoSeGuarda(String fecha) throws Exception {
+        Map<String, Object> cuerpo = cuerpoDeCita(ATACANTE, "13:20:00");
+        cuerpo.put("fecha_cita", fecha);
+
+        seRechaza(ATACANTE, cuerpo, "La fecha de la cita es obligatoria y debe ser una fecha válida (AAAA-MM-DD).");
+    }
+
+    // U144
+    @Test
+    void sinMedicoSeRechazaConMensajeClaroYNoSeGuarda() throws Exception {
+        Map<String, Object> cuerpo = cuerpoDeCita(ATACANTE, "13:40:00");
+        cuerpo.put("id_medico", null);
+
+        seRechaza(ATACANTE, cuerpo, "El médico de la cita es obligatorio.");
+    }
+
+    // U146: las fechas del calendario se siguen aceptando, también pasadas, en domingo y un 29 de febrero (H-052 no entra aquí)
+    @ParameterizedTest
+    @ValueSource(strings = { "2020-01-01", "2099-12-27", "2096-02-29", "1000-01-01", "9999-12-31" })
+    void lasFechasDelCalendarioSeSiguenAceptando(String fecha) throws Exception {
+        Map<String, Object> cuerpo = cuerpoDeCita(ATACANTE, "14:00:00");
+        cuerpo.put("fecha_cita", fecha);
+
+        assertEquals(fecha, reservada(ATACANTE, cuerpo).get("fecha_cita").asText());
     }
 }
