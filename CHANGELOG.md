@@ -9,6 +9,65 @@ Las versiones siguen el formato MAYOR.MENOR.PARCHE:
 
 ---
 
+## [1.2.2] — rama `hotfix/rfc-021-ajustes-code-review` (2026-12-02; se publica al unirla a `master`)
+
+Línea base: **LB-14**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.2`. Versión anterior: `1.2.1` (LB-13). Hotfix complementario de RFC-021.
+
+**Por qué existe esta versión:** la v1.2.1 se publicó **sin** los ajustes que pidió un `/code-review` del PR #86. Esos ajustes estaban listos en la rama, pero no se subieron a GitHub antes de unir el PR, así que no entraron. Esta versión los agrega sin otros cambios.
+
+### Correcciones
+- **No se puede reservar sin fecha válida o sin médico** (RFC-021; H-051). Sin estos datos, dos personas podían reservar el mismo horario. Ahora reciben "La fecha de la cita es obligatoria y debe ser una fecha válida (AAAA-MM-DD)." o "El médico de la cita es obligatorio.". Las fechas pasadas y en domingo se siguen aceptando (H-052).
+- **"Registrar Cita" muestra el motivo del rechazo** en lugar de "Error al registrar cita", y conserva lo que el paciente escribió.
+- **Informes deja un aviso en el registro del servidor** con el número de la cita cuyo dato malo muestra vacío, para que el administrador pueda encontrarla.
+
+### Antes de actualizar
+- No hay variables de entorno nuevas, ni cambios en la base de datos ni en las dependencias. Basta con reemplazar el backend y el frontend.
+- Quien envíe a la API fechas en otro formato que MySQL aceptaba (por ejemplo `2099/12/24` o `20991224`) ahora recibe 400. Ninguna pantalla lo hace.
+
+### Lo que sigue pendiente
+- **RFC-022** (demostración sin red, H-053) irá en una versión posterior por `develop` (número por definir; la v1.2.2 la usa este hotfix).
+- Del `/code-review` del PR #86, sin corregir: la edición de citas del administrador acepta horas y fechas malas (H-061) y el estado Pendiente está fijo en el número 1 (H-062, como H-023).
+- Lo pendiente de la v1.2.1 (H-052, H-037, H-054 a H-060 y H-024) sigue igual.
+
+### Pruebas de esta versión
+Regresión aislada sobre la rama (HEAD `f3f7885`, 0 cambios sin commit, 2026-12-02 17:26:25 a 17:31:36): `ng build` sin errores; frontend **32/32 y 103/103**; backend **186/186**; Playwright **109/109** (`--workers=1`); batería P01–P28 con la BD recargada: **28 de 28**, con la misma salida que la regresión de los ajustes del 2026-12-01 (diff vacío). Los ataques nuevos (U140 a U148, E14-5 y E14-6) fallan con el código de la v1.2.1 y pasan con este (comprobado el 2026-12-01 sobre `acb4176`, el mismo código que salió en la v1.2.1). Evidencia: `docs/evidencias/rfc021-hotfix.txt`, secciones 7 y 8.
+
+---
+
+## [1.2.1] — rama `hotfix/rfc-021-alta-cita-segura` (2026-12-01; publicada el 2026-12-02: PR #86, merge `41c1e01`, tags `LB-13` y `v1.2.1`)
+
+Línea base: **LB-13**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.1`. Versión anterior: `1.2.0` (LB-12). Corrección de emergencia (RFC-021).
+
+> *(Corregido en la v1.2.2.)* Esta versión salió **sin** los ajustes del `/code-review` del PR #86: fecha y médico obligatorios, el mensaje del 400 en "Registrar Cita" y el aviso de Informes en el registro. Están en la [1.2.2].
+
+### Seguridad
+- **Nadie puede quedarse con la cita de otra persona** (RFC-021; H-049). Al reservar, el servidor crea siempre una cita nueva y el dueño es quien inició sesión.
+- **Toda cita nueva nace Pendiente** (RFC-021; H-050). Antes el paciente podía crearla como Atendida y los ingresos subían sin que hubiera atención.
+
+### Correcciones
+- **Las horas que no existen se rechazan** (RFC-021; H-051). Una hora vacía o como 25:00 recibe el mensaje "La hora de la cita es obligatoria y debe estar entre 00:00 y 23:59."
+- **Informes se muestra aunque haya una cita con datos malos** (RFC-021; H-051). Esa cita aparece con la fecha o la hora vacía; antes toda la tabla quedaba sin datos.
+
+### Issues que se cierran con esta versión
+| Issue | Hallazgo | Qué era | Lo resuelve |
+|---|---|---|---|
+| #74 | H-049 | El alta de citas puede modificar una cita existente | RFC-021 |
+| #75 | H-050 | El paciente elige el estado de su cita | RFC-021 |
+| #76 | H-051 | Una hora nula o inválida deja Informes sin resumen | RFC-021 |
+
+### Antes de actualizar
+- No hay variables de entorno nuevas, ni cambios en la base de datos ni en las dependencias. Basta con reemplazar el backend y el frontend.
+
+### Lo que sigue pendiente
+- **RFC-022** (demostración sin red, H-053) irá en una versión posterior por `develop`. *(Antes decía "v1.2.2 (LB-14)"; ese número lo usa el hotfix complementario.)*
+- El servidor todavía acepta fechas pasadas, domingos y horas fuera de los turnos (H-052), y "Registrar Cita" se queda sin horarios si ya existe una cita con hora vacía ese día (H-037).
+- Los demás hallazgos altos de la auditoría están en `docs/HALLAZGOS.md` (H-054 a H-060, y H-024).
+
+### Pruebas de esta versión
+Regresión aislada sobre la rama (HEAD `98ba61e`, 2026-12-01 17:40:47 a 17:45:18): `ng build` sin errores; frontend **32/32 y 101/101**; backend **149/149**; Playwright **105/105** (`--workers=1`); batería P01–P28 con la BD recargada: **28 de 28**, con la misma salida que la v1.2.0. Una corrida anterior del mismo código tuvo 1 fallo no repetido en Playwright (E09, la página de acceso no cargó; causa no confirmada). Los 3 ataques fallan como pruebas con el código de la v1.2.0 y pasan con este. Evidencia: `docs/evidencias/rfc021-hotfix.txt`.
+
+---
+
 ## [1.2.0] — rama `release/1.2` (2026-11-30; se publica al unirla a `master`)
 
 Línea base: **LB-12**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.0`. Versión anterior: `1.1.0` (LB-11).

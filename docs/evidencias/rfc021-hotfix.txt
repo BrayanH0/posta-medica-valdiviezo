@@ -1,0 +1,133 @@
+RFC-021 - HOTFIX v1.2.1 (LB-13): ALTA DE CITAS SEGURA
+=====================================================
+Fecha: 2026-12-01. Horas reales: `date`, `git log`, `gh` y el resumen del runner (EC-19). Ningun token ni clave se escribe.
+Rama hotfix/rfc-021-alta-cita-segura desde master (7b2217a). Las salidas completas quedaron fuera del repositorio.
+
+1. ANTES: los 3 ataques contra el codigo viejo (sin cambios en backend/src/main)
+--------------------------------------------------------------------------------
+a) mvnw test -Dtest='CitaAltaSeguraIntegracionTest,CitaServiceAltaTest' (17:20:33 a 17:20:58): rc=1
+   CitaAltaSeguraIntegracionTest  Tests run: 42, Failures: 35, Errors: 0
+   CitaServiceAltaTest            Tests run: 8,  Failures: 8,  Errors: 0
+   Ataque 1: conElIdDeUnaCitaAjenaSeCreaOtraYLaAjenaNoCambia: la fila de la victima cambio.
+             conElIdDeUnaCitaPropiaCanceladaNoSeReactiva: la cita cancelada cambio.
+   Ataque 2: crearUnaCitaComoAtendidaNoCambiaLosIngresos: expected: <1135.0> but was: <1185.0>
+             laCitaNacePendiente...: expected <1> but was <2>, <3>, <4>, <5>; 99 -> 500 con texto SQL.
+   Ataque 3: hora nula, vacia, 25:00, 838:59:59, 23:59:59.9, 1000... -> 200 (guardadas); "abc" -> 500 con texto SQL.
+             resumen: 500 "Cannot invoke "Object.toString()" because "obj[4]" is null" (hora nula)
+                      500 "The value '25:00:00' is an invalid TIME value. JDBC Time objects represent a wall-clock..."
+                      500 "... because "obj[3]" is null" (fecha nula)
+   Los 7 casos que ya pasaban verifican lo que debe conservarse (403 a nombre de otro, estado 1, 5 horas validas).
+b) Playwright, e2e/tests/alta-cita-segura.spec.ts (E14) con backend viejo y ng serve (17:30:42 a 17:30:53): 6 failed
+   E14-1  la cita ajena 2 paso de estado_cita 2 / 2023-07-02 / 10:00:00 a estado_cita 1 / 2099-12-23 / 09:00:00
+   E14-2  Expected: 1   Received: 4
+   E14-3  (nula y 25:00:00) Expected: 400   Received: 200
+   E14-4  (nula y 25:00:00) /api/reportes/resumen Expected: 200   Received: 500
+c) Linea base para comparar: correr.cjs con el codigo viejo (17:21:09 a 17:27:04): ng build 0; fe-todas 101; mvn 149 con 43 fallos (las 43
+   nuevas); Playwright 99 passed y 6 failed (las 6 de E14); bateria 145 y 5 lineas.
+
+2. DESPUES: las mismas pruebas con la correccion
+------------------------------------------------
+17:31:59 a 17:32:27, mvnw test de las 2 clases nuevas + CitaServiceCrudTest, SeguridadApiIntegracionTest y CitaDobleReservaIntegracionTest: rc=0
+   CitaAltaSeguraIntegracionTest  tests=42 errors=0 failures=0
+   CitaServiceAltaTest            tests=8  errors=0 failures=0
+E14: 6 de 6 ok en las dos regresiones de abajo.
+
+3. Regresion completa aislada (HEAD 98ba61e, 0 cambios sin commit, puertos 8080 y 4200 libres antes)
+---------------------------------------------------------------------------------------------------
+Corrida 1 (17:32:56 a 17:38:06): ng build 0; frontend 32 y 101; mvn 149/149; Playwright 104 passed, 1 FAILED; bateria diff vacio.
+   Fallo: rediseno-paciente-pasos.spec.ts (E09) a 360 px: "page.fill: Test timeout of 30000ms exceeded, waiting for
+   locator('input[name="dni"]')": el formulario de /login-paciente no llego a verse. Ocurre antes de llamar al backend, y
+   el frontend de esta rama solo cambia la version.
+   Diagnostico (17:39:21 a 17:40:35, mismo HEAD): la misma spec con --repeat-each=25: 50 passed. Con los recursos del CDN retenidos
+   8 s: "goto termina 8185 ms; formulario visible 8349 ms" (sin retener: 375 y 385 ms); solo con bootstrap.bundle: 8179 y 8330 ms.
+   Conclusion: es COMPATIBLE con H-053 (la pagina espera al CDN), pero NO esta probado que fuera esa la causa (no hay traza de red).
+   La prueba no se modifico.
+Corrida 2, completa, mismo HEAD (17:40:47 a 17:45:18):
+   ng build exit 0 (advertencias de siempre: presupuesto, 835.52 kB, y jquery)
+   frontend  TOTAL: 32 SUCCESS y TOTAL: 101 SUCCESS
+   mvn test  Tests run: 149, Failures: 0, Errors: 0, Skipped: 0   (99 de LB-12 + 50 nuevas)
+   Playwright --workers=1  105 passed (99 de LB-12 + 6 de E14)
+   Bateria P01-P28, BD recargada (citas=21): 28 de 28. bateria.txt (145 lineas) y bateria-apagado.txt (5 lineas): diff vacio contra la
+   corrida del codigo viejo (1c), sin las lineas "# hora". P23 20/20; P28 17/17.
+   Sin "already in use"; tokens completos en bateria.txt: 0.
+mvnw -q -DskipTests package (17:38:19): exit 0, genera target/backend-1.2.1.jar.
+
+4. Pruebas existentes
+---------------------
+git diff --name-status master HEAD -- '*.spec.ts' e2e backend/src/test -> solo "A" (3 archivos nuevos). U52 y
+GlobalExceptionHandlerTest no se tocaron: no hizo falta.
+
+5. Issues creados (17:33:11 a 17:33:37): H-049 a H-060 = #74 a #85.
+
+6. Servidores
+-------------
+Detenidos con `taskkill /PID <n> /T /F`, todos arrancados por esta sesion y comprobados antes por puerto: 3416 (java, 8080),
+24544 (ng serve, 4200), 19244 (java, 8080) y 28784 (ng serve, 4200). Los de las corridas los detuvo correr.cjs.
+Al terminar, 8080 y 4200 libres; BD recargada (citas=21).
+
+7. AJUSTES DEL /code-review DEL PR #86 (misma rama; el PR seguia abierto, sin merge)
+-------------------------------------------------------------------------------------
+Pedido del usuario: fecha nula/invalida y medico nulo -> 400; el 400 se muestra en Registrar cita; aviso en el log de
+Informes con el id de la cita; U137 y U139 ajustadas; H-061 y H-062 registrados sin corregir.
+a) ANTES (codigo de acb4176, solo las pruebas nuevas y ajustadas)
+   mvnw test -Dtest='CitaAltaSeguraIntegracionTest,CitaServiceAltaTest' (18:28:46 a 18:29:10): rc=1
+   CitaAltaSeguraIntegracionTest  Tests run: 71, Failures: 30
+   CitaServiceAltaTest            Tests run: 16, Failures: 8
+   Ataque: conFechaOMedicoNulosNoHayDobleReserva (U142, 4 casos): "citas guardadas en el mismo hueco ==> expected: <0> but was: <2>"
+   U143: fecha nula, 0000-01-01, 2099-1-1, 20991224, 2099/12/24, con hora y con espacios -> 200 (guardadas); 2099-02-29,
+         mes 13, 0000-00-00, vacia, abc... -> 500 con texto SQL ("Data truncation: Incorrect date value").
+   U144: medico nulo -> 200 (guardada). U145 (en los 6 casos de U137): "falta el aviso de la cita mala".
+   U140/U141: "Expected DatosCitaInvalidosException to be thrown, but nothing was thrown."
+   U137 con especialidad y medico propios y U139 con la excepcion exacta: pasan tambien con el codigo anterior (lo que se
+   ajusto fue la prueba, no el comportamiento).
+   Frontend, datos-invalidos.unitaria.spec.ts (18:29:43): 1 FAILED, 1 SUCCESS:
+         "Expected $[0] = 'Error al registrar cita' to equal 'Mensaje del servidor'."
+   Playwright alta-cita-segura.spec.ts con backend y ng serve del codigo anterior (18:43:35 a 18:43:54): 6 passed, 4 failed
+         E14-5 fecha nula / fecha inexistente / medico nulo: citas guardadas o "Expected: 400 Received: 500"
+         E14-6: "Expected: 400 Received: 200"
+   Fallo propio: la primera version de E14-6 (18:30) se agoto a los 30 s porque buscaba la opcion "Medicina General" por
+   etiqueta exacta (la real es "Medicina General (S/ 50)"): fallaba por la razon equivocada. Corregida y repetida (arriba).
+   Ademas, al diagnosticarlo active DEBUG=pw:api y la salida de la sesion mostro un token local del administrador de prueba
+   (JWT de localhost, vence en 2 horas); no se escribio en ningun archivo del repositorio.
+b) DESPUES: las mismas pruebas mas CitaServiceCrudTest, SeguridadApiIntegracionTest y CitaDobleReservaIntegracionTest
+   (18:44:48 a 18:45:15): rc=0. CitaAltaSeguraIntegracionTest 71/71, CitaServiceAltaTest 16/16.
+   Aviso del log (ejemplo real): "WARN ... ReporteController : Informes: la cita 96 tiene la fecha o la hora nula o
+   invalida (fecha: 2099-12-24, hora: 25:00:00); ese campo sale vacio"
+   Commit 53cf271 (18:45:27).
+c) Regresion completa aislada: node e2e/bateria/correr.cjs <scratchpad>/reg1 (HEAD 53cf271, cambios sin commit: 0,
+   18:45:35 a 18:50:24; 8080 y 4200 libres antes)
+   ng build exit 0
+   frontend  TOTAL: 32 SUCCESS y TOTAL: 103 SUCCESS
+   mvn test  Tests run: 186, Failures: 0, Errors: 0, Skipped: 0   (149 + 37)
+   Playwright --workers=1  109 passed (105 + 4)
+   Bateria P01-P28, BD recargada (citas=21): bateria.txt y bateria-apagado.txt sin las lineas "# hora": diff vacio contra
+   la corrida 2 de las 17:40 (28 de 28). Sin "already in use" en backend.log ni frontend.log.
+   Servidores de la corrida: backend pid 9164 y frontend pid 16660, arrancados y detenidos por correr.cjs.
+d) Servidores propios: java 33096 (8080) y ng serve 28100 (4200), para el "antes" de E14; comprobados por puerto y nombre y
+   detenidos con taskkill /PID <n> /T /F a las 18:44. Al terminar, 8080 y 4200 libres; BD recargada (citas=21).
+
+8. HOTFIX COMPLEMENTARIO v1.2.2 (LB-14), 2026-12-02
+----------------------------------------------------
+Por que existe: el PR #86 se unio sin los commits 53cf271 y e9ca72c (no se habian subido).
+   gh pr view 86 -> headRefOid acb4176b65f1..., mergedAt 2026-12-02T22:15:21Z, mergeCommit 41c1e014efed...
+   git branch -r --contains 53cf271 -> (vacio)
+   LB-13^{commit} = v1.2.1^{commit} = 41c1e014efedc38ac941973476b2492d0dd03b1b (no se tocaron)
+   gh release view v1.2.1 -> "v1.2.1 - Alta de citas segura", publicado 2026-12-02T22:23:19Z
+Rama hotfix/rfc-021-ajustes-code-review desde master (41c1e01, "Already up to date" con origin/master):
+   git cherry-pick 53cf271 e9ca72c -> db65229 y c41a50f, sin conflictos
+   99c0012 registro en la bitacora; f3f7885 version 1.2.2 (pom.xml; package.json; package-lock.json lineas 3 y 9)
+Regresion completa aislada: node e2e/bateria/correr.cjs <scratchpad>/reg122
+   "rama hotfix/rfc-021-ajustes-code-review, HEAD f3f7885, cambios sin commit: 0" (17:26:25 a 17:31:36; 8080 y 4200 libres antes)
+   ng build exit 0
+   frontend  TOTAL: 32 SUCCESS y TOTAL: 103 SUCCESS
+   mvn test  "Building centro_valdiviezo 1.2.2"; Tests run: 186, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+   Playwright --workers=1  109 passed (2.0m)
+   Bateria P01-P28, BD recargada (citas=21): "P28 17/17 como se esperaba"; bateria.txt y bateria-apagado.txt (145 y 5
+   lineas sin "# hora"): diff vacio contra la corrida de 53cf271 del 2026-12-01 18:50 (28 de 28).
+   Sin "already in use" en backend.log ni frontend.log.
+   Servidores de la corrida: backend pid 29604 y frontend pid 28388, arrancados y detenidos por correr.cjs.
+   Al terminar, 8080 y 4200 libres. No se arranco ningun otro servidor.
+Vuelta a develop (simulada, sin tocar ramas): git merge-tree --write-tree origin/develop 5e458da
+   -> unico conflicto: "CONFLICT (content): Merge conflict in docs/BITACORA.md", 1 solo bloque (lineas 1940 a 2100 del
+   resultado): arriba la entrada de la auditoria de develop, abajo las entradas de los hotfix v1.2.1 y v1.2.2.
+   "Accept Both Changes" conserva las dos partes. develop todavia no tiene v1.2.1 (merge-base --is-ancestor 41c1e01 -> no).
