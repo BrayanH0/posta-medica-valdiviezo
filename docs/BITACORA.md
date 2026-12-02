@@ -2023,3 +2023,51 @@ Los pasos 3 a 6 de la entrada de las 17:20 (tags, Release y vuelta a `develop`) 
 - **Consecuencia en las pruebas:** U137 y U139 eran pruebas nuevas, sin merge, cuando se ajustaron. Hoy están en `master` (v1.2.1), así que esta rama **modifica pruebas que ya existen en una versión publicada**. Lo autoriza el pedido de hoy (incorporar el contenido de `53cf271`); el cambio es el mismo que se describió el 2026-12-01 (antes / después / por qué en `PRUEBAS.md`).
 - **Plan:** `cherry-pick` de `53cf271` y `e9ca72c` (aplicaron sin conflictos, quedaron como `db65229` y `c41a50f`); versión 1.2.2 en `backend/pom.xml`, `frontend/package.json` y `frontend/package-lock.json` (solo las líneas 3 y 9; las demás "1.2.1" del lock son dependencias, como `is-regex`); regresión aislada; documentación.
 - **Alternativas descartadas:** mover `v1.2.1`/`LB-13` al commit con los ajustes (lo prohíbe el pedido y cambiaría una versión publicada); un `merge` de la rama vieja (traería su historia, con mensajes que dicen "antes del merge"; el `cherry-pick` es más limpio y deja los mismos cambios); reescribir el texto ya publicado del Release v1.2.1 (es correcto: no menciona los ajustes).
+
+### [2026-12-02 17:25–17:33] Hotfix v1.2.2 (LB-14): implementado y verificado
+- **Qué se cambió:** `db65229` y `c41a50f` (`cherry-pick` de `53cf271` y `e9ca72c`, sin cambios en el código ni en las pruebas respecto de esos commits); `99c0012` (registro); `f3f7885` (versión 1.2.2); y la documentación: `CHANGELOG.md` (sección 1.2.2 nueva; la 1.2.1 vuelve al texto publicado, con una nota de que salió sin los ajustes, y "Pruebas" vuelve a la regresión de `98ba61e`), `docs/rfc/RFC-021.md` (LB-14, ramas, estatus, back-out de v1.2.2, historial y "Pruebas existentes modificadas"), `HALLAZGOS.md` (H-053 ya no reserva v1.2.2; la nota del alta dice que se publica en v1.2.2), `PRUEBAS.md` (U137 y U139 ya estaban en `master`; resultados de v1.2.2), `ELEMENTOS_CONFIGURACION.md` (v1.2.1 publicada, v1.2.2 en preparación, versión de EC-01, EC-02, EC-05, EC-06 y EC-20) y la evidencia (sección 8).
+- **Evidencia (`docs/evidencias/rfc021-hotfix.txt`, sección 8):** regresión aislada con `correr.cjs` (HEAD `f3f7885`, 0 cambios sin commit, 17:26:25–17:31:36): `ng build` 0; frontend 32/32 y 103/103; `mvn test` 186/186 ("Building centro_valdiviezo 1.2.2"); Playwright 109/109 con `--workers=1`; batería P01–P28 con la BD recargada: 28 de 28, con diff vacío contra la corrida de `53cf271` del 2026-12-01.
+- **Pendiente de decidir (usuario):** el número de RFC-022 (antes "v1.2.2, LB-14"); quedó "versión por definir". `develop` todavía no tiene la v1.2.1 (`git merge-base --is-ancestor 41c1e01 origin/develop` → no): la vuelta a `develop` de abajo lleva la v1.2.1 y la v1.2.2 juntas. La rama local `hotfix/rfc-021-alta-cita-segura` conserva `53cf271` y `e9ca72c` sin subir; no hace falta subirla (su PR ya está unido).
+- **Servidores:** no arranqué ninguno por mi cuenta. Los de la regresión (backend 29604 y frontend 28388) los arrancó y detuvo `correr.cjs`. **Ninguno quedó encendido** (8080 y 4200 libres); BD recargada (citas=21).
+- **Límites:** sin push, merge ni tags; `v1.2.1` y `LB-13` no se tocaron. Solo Chromium.
+
+#### Comandos para el usuario (CMD de Windows, uno por línea, en este orden)
+1) Subir la rama y abrir el PR a `master` (unir con **"Create a merge commit"**):
+```
+git push -u origin hotfix/rfc-021-ajustes-code-review
+gh pr create --base master --head hotfix/rfc-021-ajustes-code-review --title "Hotfix v1.2.2: ajustes del code-review de RFC-021" --body "Hotfix complementario v1.2.2 (LB-14). La v1.2.1 salio sin los ajustes del code-review del PR 86 porque no se subieron antes del merge. Agrega: fecha y medico obligatorios al reservar (400), Registrar cita muestra el mensaje del 400 e Informes deja un aviso en el log. H-061 y H-062 siguen sin corregir. Regresion: ng build 0; frontend 32/32 y 103/103; backend 186/186; Playwright 109/109; bateria 28 de 28. Back-out: volver a LB-13. Generated with Claude Code (https://claude.com/claude-code)"
+```
+2) **Después del merge**, ver el último commit de `master`: debe ser "Merge pull request #… from BrayanH0/hotfix/rfc-021-ajustes-code-review". Si no lo es, **no** sigas con los tags.
+```
+git checkout master
+git pull
+git log -1 --oneline
+```
+3) Tags y Release:
+```
+git tag -a LB-14 -m "LB-14: version 1.2.2 (ajustes del code-review de RFC-021)"
+git tag -a v1.2.2 -m "v1.2.2 - Ajustes del alta de citas"
+git push origin LB-14 v1.2.2
+gh release create v1.2.2 --verify-tag --latest --title "v1.2.2 - Ajustes del alta de citas" --notes "Hotfix complementario de RFC-021: agrega los ajustes del code-review que no entraron en v1.2.1. Al reservar, la fecha valida y el medico son obligatorios (evita dos reservas en el mismo horario); Registrar cita muestra el motivo del rechazo; Informes deja un aviso en el registro con el numero de la cita con datos malos. Detalle en CHANGELOG.md."
+```
+4) `master` a `develop` con una rama de merge:
+```
+git fetch origin
+git checkout --no-track -b merge/hotfix-v1.2.2-a-develop origin/develop
+git merge --no-edit origin/master
+```
+Si el merge dice `CONFLICT (content): Merge conflict in docs/BITACORA.md` (es lo esperado):
+   1. Abre `docs/BITACORA.md` en VS Code. Al final verás el bloque del conflicto: arriba (`<<<<<<< HEAD`) la entrada de la auditoría de `develop` y abajo (`>>>>>>> origin/master`) las entradas de los hotfix.
+   2. Haz clic en **"Accept Both Changes"** (aceptar ambos) en cada bloque y guarda. Se conservan las dos partes.
+   3. Comprueba que no quedan marcas (no debe imprimir nada): `findstr /n /c:"<<<<<<<" /c:">>>>>>>" docs\BITACORA.md`
+   4. Cierra el merge:
+```
+git add docs/BITACORA.md
+git commit --no-edit
+```
+Luego (haya habido conflicto o no):
+```
+git push -u origin merge/hotfix-v1.2.2-a-develop
+gh pr create --base develop --head merge/hotfix-v1.2.2-a-develop --title "Merge master (v1.2.1 y v1.2.2) en develop" --body "Devuelve a develop los hotfix RFC-021 v1.2.1 (LB-13) y v1.2.2 (LB-14). En docs/BITACORA.md se conservan la entrada de la auditoria y las de los hotfix. Generated with Claude Code (https://claude.com/claude-code)"
+```
+Ese PR también se une con **"Create a merge commit"**.

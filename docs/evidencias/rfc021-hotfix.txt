@@ -105,3 +105,25 @@ c) Regresion completa aislada: node e2e/bateria/correr.cjs <scratchpad>/reg1 (HE
    Servidores de la corrida: backend pid 9164 y frontend pid 16660, arrancados y detenidos por correr.cjs.
 d) Servidores propios: java 33096 (8080) y ng serve 28100 (4200), para el "antes" de E14; comprobados por puerto y nombre y
    detenidos con taskkill /PID <n> /T /F a las 18:44. Al terminar, 8080 y 4200 libres; BD recargada (citas=21).
+
+8. HOTFIX COMPLEMENTARIO v1.2.2 (LB-14), 2026-12-02
+----------------------------------------------------
+Por que existe: el PR #86 se unio sin los commits 53cf271 y e9ca72c (no se habian subido).
+   gh pr view 86 -> headRefOid acb4176b65f1..., mergedAt 2026-12-02T22:15:21Z, mergeCommit 41c1e014efed...
+   git branch -r --contains 53cf271 -> (vacio)
+   LB-13^{commit} = v1.2.1^{commit} = 41c1e014efedc38ac941973476b2492d0dd03b1b (no se tocaron)
+   gh release view v1.2.1 -> "v1.2.1 - Alta de citas segura", publicado 2026-12-02T22:23:19Z
+Rama hotfix/rfc-021-ajustes-code-review desde master (41c1e01, "Already up to date" con origin/master):
+   git cherry-pick 53cf271 e9ca72c -> db65229 y c41a50f, sin conflictos
+   99c0012 registro en la bitacora; f3f7885 version 1.2.2 (pom.xml; package.json; package-lock.json lineas 3 y 9)
+Regresion completa aislada: node e2e/bateria/correr.cjs <scratchpad>/reg122
+   "rama hotfix/rfc-021-ajustes-code-review, HEAD f3f7885, cambios sin commit: 0" (17:26:25 a 17:31:36; 8080 y 4200 libres antes)
+   ng build exit 0
+   frontend  TOTAL: 32 SUCCESS y TOTAL: 103 SUCCESS
+   mvn test  "Building centro_valdiviezo 1.2.2"; Tests run: 186, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+   Playwright --workers=1  109 passed (2.0m)
+   Bateria P01-P28, BD recargada (citas=21): "P28 17/17 como se esperaba"; bateria.txt y bateria-apagado.txt (145 y 5
+   lineas sin "# hora"): diff vacio contra la corrida de 53cf271 del 2026-12-01 18:50 (28 de 28).
+   Sin "already in use" en backend.log ni frontend.log.
+   Servidores de la corrida: backend pid 29604 y frontend pid 28388, arrancados y detenidos por correr.cjs.
+   Al terminar, 8080 y 4200 libres. No se arranco ningun otro servidor.
