@@ -127,3 +127,7 @@ Regresion completa aislada: node e2e/bateria/correr.cjs <scratchpad>/reg122
    Sin "already in use" en backend.log ni frontend.log.
    Servidores de la corrida: backend pid 29604 y frontend pid 28388, arrancados y detenidos por correr.cjs.
    Al terminar, 8080 y 4200 libres. No se arranco ningun otro servidor.
+Vuelta a develop (simulada, sin tocar ramas): git merge-tree --write-tree origin/develop 5e458da
+   -> unico conflicto: "CONFLICT (content): Merge conflict in docs/BITACORA.md", 1 solo bloque (lineas 1940 a 2100 del
+   resultado): arriba la entrada de la auditoria de develop, abajo las entradas de los hotfix v1.2.1 y v1.2.2.
+   "Accept Both Changes" conserva las dos partes. develop todavia no tiene v1.2.1 (merge-base --is-ancestor 41c1e01 -> no).
