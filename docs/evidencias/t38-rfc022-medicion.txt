@@ -1,0 +1,42 @@
+RFC-022 (tarea 38) — Pacientes del médico (10000001) entre 761 y 1366 px y peticiones fuera de localhost
+Script: scratchpad medir.cjs (Playwright/Chromium de e2e/). Backend :8080 y ng serve :4200, rama feature/rfc-022-sin-cdn.
+Columnas: ancho de ventana; modo (tabla/tarjetas); desbordePagina = scrollWidth - innerWidth; tablaVsTarjeta = px de tabla
+que no caben en la tarjeta (overflow: hidden); botonesFuera = "Resumen" fuera de la tarjeta o de la ventana.
+
+ANTES (develop 634b13f, 2026-12-02 ~19:00)
+761 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":177,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+800 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":138,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+900 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":38,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+901 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":337,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+1000 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":246,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+1100 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":154,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+1150 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":108,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+1200 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":62,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+1201 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":61,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+1220 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":44,"botones":4,"botonesFuera":4,"overflow":"hidden"}
+1250 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":16,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1280 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1366 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+externas: 3 https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js
+
+DESPUÉS (cambio de RFC-022 sin commit, 2026-12-02 ~19:02)
+761 {"modo":"tarjetas","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+800 {"modo":"tarjetas","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+900 {"modo":"tarjetas","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+901 {"modo":"tarjetas","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1000 {"modo":"tarjetas","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1100 {"modo":"tarjetas","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1150 {"modo":"tarjetas","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1200 {"modo":"tarjetas","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1201 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1220 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1250 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1280 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+1366 {"modo":"tabla","desbordePagina":0,"tablaVsTarjeta":0,"botones":4,"botonesFuera":0,"overflow":"hidden"}
+externas: 0
+
+E15 (e2e/tests/sin-red-medico-pacientes.spec.ts), 2026-12-02 ~19:04:
+- con el cambio: 4 passed (13.4s)
+- con index.html y medico-pacientes.component.html de develop (git stash, restaurado después):
+  E15-1 a E15-3 fallan: "Error: peticiones a servidores externos"
+  E15-4 falla: 'botones "Resumen" fuera de la tarjeta a 761 px' Expected: 0, Received: 4
