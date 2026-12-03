@@ -243,7 +243,7 @@ Ejecución: 2026-11-09 16:59:11 – 17:17:20 (hora del sistema, `date`). La ejec
 - Evidencia:
   ```
   (17:01:23) curl -X POST http://localhost:8080/login -d '{"dni":"60000010","clave":"123456"}'
-  {"apellidos":"Kuczynski","tipo":"paciente","success":true,"id":15,"dni":"60000010","nombres":"Pedro Pablo"} HTTP 200
+  {"apellidos":"[…]","tipo":"paciente","success":true,"id":15,"dni":"60000010","nombres":"[…]"} HTTP 200
   (17:02:48) POST /api/cita {"id_paciente":15,...,"motivo":"AUD-NEG paciente fallecido reserva","estado_cita":1}
   {"idCita":66,"id_paciente":15,...} HTTP 200
   ```
@@ -292,11 +292,11 @@ Ejecución: 2026-11-09 16:59:11 – 17:17:20 (hora del sistema, `date`). La ejec
 - Relación con hallazgos existentes: Nuevo.
 - Evidencia (consulta de las 17:17; `BDPostaMedica.sql:238-245`):
   ```
-  |  9 | Alan        | Garcia    | En tratamiento |
-  | 10 | Alberto     | Fujimori  | Alta médica    |
-  | 14 | Keiko       | Fujimori  | Inactivo       |
-  | 15 | Pedro Pablo | Kuczynski | Fallecido      |
-  (más Pedro Castillo, Dina Boluarte, Martin Vizcarra, Alejandro Toledo, Ollanta Humala, Nadine Heredia)
+  |  9 | […]         | […]       | En tratamiento |
+  | 10 | […]         | […]       | Alta médica    |
+  | 14 | […]         | […]       | Inactivo       |
+  | 15 | […]         | […]       | Fallecido      |
+  (y otros 6 pacientes; nombres de personas públicas reales ocultados el 2026-12-02, tarea 38: RFC-017 ya los reemplazó en la BD)
   ```
   Esos pacientes tienen citas con motivo clínico. Por ejemplo, la cita 20 (paciente 9) tiene `"Arritmia"`, Cardiología.
 - Impacto en el negocio: el repositorio y las demos asocian diagnósticos y estados ("Fallecido") a personas reales e identificables. Hay riesgo reputacional y de datos personales (Ley 29733), sobre todo si el repositorio es público o se muestra en una presentación.
