@@ -1,0 +1,62 @@
+RFC-024 - citas abiertas de ejemplo en el próximo martes o miércoles (tarea 40, rama fix/rfc-024-fechas)
+==========================================================================================================
+Fechas y horas: reloj del sistema (hora local), 2026-12-03 (jueves).
+
+1. Citas abiertas antes del cambio (semilla de develop c59a45c; BD recargada 14:33:34)
+--------------------------------------------------------------------------------------
+Citas con fecha pasada y estado Pendiente o Confirmada: 0.
+idCita  id_medico  fecha_cita  dia        hora      estado
+2       2          2026-12-08  Tuesday    10:00:00  Confirmada
+6       6          2026-12-07  Monday     09:00:00  Pendiente
+8       10         2026-12-09  Wednesday  11:00:00  Pendiente
+Las otras 18 citas: 17 Atendidas y 1 Cancelada (la 4), todas de 2023. 7 Atendidas caen en sábado o domingo
+(ids 1, 9, 12, 15, 16, 17 y 21). El médico 10000001 (id_medico 1) solo tiene Atendidas (ids 1, 9, 14 y 18).
+
+2. Fórmula probada en MySQL para los 7 días de carga (antes de aplicar)
+-----------------------------------------------------------------------
+martes   = DATE_ADD(carga, INTERVAL 7 - MOD(WEEKDAY(carga) + 6, 7) DAY)
+miércoles = DATE_ADD(carga, INTERVAL 8 - MOD(WEEKDAY(carga) + 6, 7) DAY)
+carga       dia        martes      miercoles
+2026-12-07  Monday     2026-12-08  2026-12-09
+2026-12-08  Tuesday    2026-12-15  2026-12-16
+2026-12-09  Wednesday  2026-12-15  2026-12-16
+2026-12-10  Thursday   2026-12-15  2026-12-16
+2026-12-11  Friday     2026-12-15  2026-12-16
+2026-12-12  Saturday   2026-12-15  2026-12-16
+2026-12-13  Sunday     2026-12-15  2026-12-16
+hoy 2026-12-03 (jueves): martes 2026-12-08, miércoles 2026-12-09. (DAYNAME confirmó Tuesday y Wednesday en las 7 filas.)
+
+3. Después del cambio (BD recargada 14:39:23 con database/BDPostaMedica.sql de la rama)
+--------------------------------------------------------------------------------------
+citas = 21
+idCita  id_medico  fecha_cita  dia        hora      estado
+2       2          2026-12-08  Tuesday    10:00:00  Confirmada
+6       6          2026-12-08  Tuesday    09:00:00  Pendiente
+8       10         2026-12-09  Wednesday  11:00:00  Pendiente
+Abiertas con fecha <= hoy o en sábado/domingo: 0.
+
+4. Panel del médico en pantalla (backend y ng serve levantados por esta tarea, Playwright, 14:40)
+-------------------------------------------------------------------------------------------------
+Médico 10000006, /medico-dashboard/citas-pendientes: 1 fila
+  "6  Juan Perez Gomez  12345678  2026-12-08  09:00:00  Dolor cabeza  Aceptar Cancelar"
+Captura (fuera del repositorio): C:\Users\braya\AppData\Local\Temp\rfc024-panel-10000006.png
+Médico 10000001: no se terminó la comprobación en pantalla (el script de verificación de varios médicos agotó la
+espera del login, error de mi script, no de la app). Su estado se confirma por la BD: solo tiene citas Atendidas.
+
+5. Regresión aislada (e2e/bateria/correr.cjs; HEAD 58f0526; 0 cambios sin commit; 14:41:37 a 14:46:18)
+-------------------------------------------------------------------------------------------------------
+ng build exit 0
+frontend caracterización: TOTAL: 32 SUCCESS
+frontend todas: TOTAL: 103 SUCCESS
+mvn test: Tests run: 188, Failures: 0, Errors: 0, Skipped: 0 (incluye U149 y U150)
+Playwright --workers=1: 113 passed (1.8m)
+Batería P01-P28 con la BD recargada: 28 pruebas ejecutadas, 0 con resultado distinto del esperado; P28 17/17 como se esperaba
+P11 y P18 con el backend apagado: el fallo de red es el resultado esperado
+Puertos 8080 y 4200 libres al terminar; BD recargada (citas=21)
+
+Línea base: la misma corrida sobre develop c59a45c (14:46:53 a 14:51:54): ng build 0; frontend 32 y 103; mvn test 188/188;
+Playwright 113 passed (1.9m); batería 28 de 28.
+Diff de la batería contra la línea base (sin la línea "# hora"): 1 línea, solo una fecha.
+  P05 mis-citas: 2023-07-01 - 09:00:00 ; 2026-12-07 - 09:00:00     (develop: cita 6 el lunes)
+  P05 mis-citas: 2023-07-01 - 09:00:00 ; 2026-12-08 - 09:00:00     (rama: cita 6 el martes)
+bateria-apagado.txt: sin diferencias.
