@@ -1,155 +1,96 @@
-# Sistema de Citas Médicas - Centro Valdiviezo
+# Sistema de Citas Médicas - Posta Médica Valdiviezo
 
-Este proyecto es una aplicación web completa para la gestión de citas médicas, pacientes, médicos e historias clínicas para el Centro Médico Valdiviezo.
+Aplicación web para reservar y gestionar citas médicas, con tres roles: **paciente**, **médico** y **administrador**. Versión **1.2.x** (ver `CHANGELOG.md`).
 
-## 📋 Descripción General
+## 📋 Qué hace
 
-El sistema permite la administración integral de un centro médico, facilitando:
-- **Gestión de Pacientes:** Registro, edición, eliminación y listado.
-- **Gestión de Médicos:** Administración de personal médico y sus especialidades.
-- **Gestión de Citas:** Programación, reprogramación y cancelación de citas.
-- **Historias Clínicas:** Registro y seguimiento de la evolución de los pacientes.
-- **Reportes:** Visualización de estadísticas y métricas del centro.
-- **Roles:** Acceso diferenciado para Administradores y Pacientes.
+- **Paciente:** se registra, reserva una cita (especialidad, médico, fecha y hora libre), ve sus citas y su historial médico.
+- **Médico:** ve sus citas pendientes, confirmadas y canceladas, acepta o cancela las pendientes y consulta el resumen de sus pacientes.
+- **Administrador:** gestiona pacientes y médicos y ve informes y gráficos (citas por estado, ingresos).
+- **Seguridad:** claves guardadas con BCrypt, sesión con token JWT (2 horas) y cada rol accede solo a lo suyo (RFC-010 y RFC-011). Dos personas no pueden reservar el mismo horario (RFC-012).
 
-## 🛠️ Tecnologías Utilizadas
+## 🛠️ Tecnologías
 
-### Backend
-- **Lenguaje:** Java 17
-- **Framework:** Spring Boot 3.5.6
-- **Seguridad:** Spring Security & JWT (JSON Web Tokens)
-- **Persistencia:** Spring Data JPA & Hibernate
-- **Base de Datos:** MySQL 8.0+
-- **Herramienta de Construcción:** Maven
+| Parte | Tecnología |
+|---|---|
+| Backend | Java 17, Spring Boot 3.5.6, Spring Security + JWT, Spring Data JPA, Maven Wrapper (`mvnw`) |
+| Base de datos | MySQL 8 (script único `database/BDPostaMedica.sql`) |
+| Frontend | Angular 20.3 (componentes standalone), TypeScript 5.9, Bootstrap 5.3 (desde `node_modules`), ECharts 6 |
+| Pruebas | JUnit 5 y MockMvc (backend), Jasmine/Karma (frontend), Playwright (E2E) y la batería P01–P28 (`e2e/bateria/`) |
 
-### Frontend
-- **Framework:** Angular 17+ (Standalone Components)
-- **Lenguaje:** TypeScript
-- **Estilos:** CSS3 (Diseño Responsivo)
-- **Cliente HTTP:** Angular HttpClient
-- **Gestor de Paquetes:** NPM
-
-## 📂 Estructura del Proyecto
-
-Estructura desde la línea base LB-4 (RFC-004, `docs/rfc/RFC-004.md`):
+## 📂 Estructura
 
 ```
 (raíz del repositorio)
-├── backend/                # Código fuente del servidor (Spring Boot)
-│   ├── src/main/java       # Controladores, Modelos, Servicios, Repositorios
-│   ├── src/main/resources  # Configuración (application.properties)
-│   ├── src/test/java       # Pruebas unitarias (JUnit)
-│   └── pom.xml             # Dependencias Maven
-│
-├── frontend/               # Código fuente del cliente (Angular)
-│   ├── src/app/
-│   │   ├── core/           # Servicios usados por toda la app (auth, configuración, servicios de datos)
-│   │   ├── shared/models/  # Interfaces TypeScript
-│   │   └── features/       # auth/ (logins, registro), paciente/, medico/, admin/
-│   ├── angular.json        # Configuración de Angular
-│   └── package.json        # Dependencias NPM
-│
-├── database/
-│   └── BDPostaMedica.sql   # Script único de Base de Datos (Schema + Data)
-├── e2e/                    # Pruebas Playwright (tests/) y su package.json
-└── docs/                   # Documentación de mantenimiento (bitácora, hallazgos, RFC, pruebas)
+├── backend/          Spring Boot (src/main/java, src/main/resources/application.properties, src/test)
+├── frontend/         Angular (src/app/core, shared, features/{auth,paciente,medico,admin}; public/fonts)
+├── database/         BDPostaMedica.sql (esquema + datos de ejemplo)
+├── e2e/              Playwright (tests/) y batería de regresión (bateria/)
+└── docs/             Bitácora, hallazgos, RFC, pruebas, evidencias y material de entrega
 ```
 
-## ⚙️ Configuración de la Base de Datos
+## 🚀 Cómo levantar el sistema
 
-El proyecto utiliza un **único script SQL** maestro: `database/BDPostaMedica.sql`.
+La guía paso a paso, con la solución de problemas, está en **`SETUP.md`**. Resumen (Windows, PowerShell, desde la raíz del repositorio):
 
-1. **Motor:** MySQL
-2. **Base de Datos:** `posta_medica_valdiviezo`
-3. **Credenciales (variables de entorno):** la contraseña no está en el código. `application.properties` usa `${DB_USER:root}` y `${DB_PASSWORD}`.
-   - `DB_PASSWORD` es obligatoria (sin valor por defecto: sin ella el backend no arranca).
-   - `DB_USER` es opcional (por defecto `root`).
+**Requisitos:** JDK 17 o superior, Node.js `^20.19`, `^22.12` o `>=24` (lo exige Angular 20), MySQL 8 y su cliente `mysql` en el `PATH`.
 
-   En PowerShell, para la sesión actual:
+1. **Variables de entorno** (detalle en `SETUP.md`): `DB_PASSWORD` (clave de MySQL) y `JWT_SECRET` (aleatoria, de al menos 32 bytes) son **obligatorias**: sin ellas el backend no arranca. Para la demostración conviene `SHOW_SQL=false` (sin SQL en la consola).
+2. **Base de datos** (borra y vuelve a crear `posta_medica_valdiviezo` con los datos de ejemplo; el script no se puede ejecutar dos veces sobre una base existente):
    ```powershell
-   $env:DB_PASSWORD = "tu_clave"
+   mysql -uroot -p -e "DROP DATABASE IF EXISTS posta_medica_valdiviezo"
+   mysql -uroot -p -e "source database/BDPostaMedica.sql"
    ```
-   De forma permanente (para tu usuario de Windows; abre una terminal nueva después):
+3. **Backend** (puerto 8080):
    ```powershell
-   [Environment]::SetEnvironmentVariable("DB_PASSWORD","tu_clave","User")
-   ```
-   Detalle en `SETUP.md`.
-
-### Instrucciones de BD:
-Ejecutar el script `database/BDPostaMedica.sql` en su totalidad. Este script:
-- Crea la base de datos y tablas.
-- Inserta datos semilla (usuarios, médicos, especialidades).
-- Configura claves foráneas con **CASCADE DELETE** para integridad referencial.
-
-## 🚀 Instrucciones de Instalación y Ejecución
-
-### Prerrequisitos
-- Java JDK 17
-- Node.js (v18 o superior)
-- MySQL Server
-- Maven (opcional, el proyecto incluye `mvnw`)
-
-### Paso 1: Iniciar el Backend
-1. Abrir una terminal en la carpeta del backend:
-   ```bash
    cd backend
+   .\mvnw.cmd spring-boot:run
    ```
-2. Ejecutar la aplicación con Maven Wrapper:
-   ```bash
-   ./mvnw spring-boot:run
-   ```
-   *El servidor iniciará en el puerto `8080`.*
-
-### Paso 2: Iniciar el Frontend
-1. Abrir una nueva terminal en la carpeta del frontend:
-   ```bash
+4. **Frontend** (puerto 4200), en otra terminal:
+   ```powershell
    cd frontend
-   ```
-2. Instalar dependencias (solo la primera vez):
-   ```bash
-   npm install
-   ```
-3. Iniciar el servidor de desarrollo:
-   ```bash
+   npm install      # solo la primera vez
    npm start
    ```
-   *La aplicación estará disponible en `http://localhost:4200`.*
+5. Abrir `http://localhost:4200`.
 
-## 🔑 Credenciales de Prueba
+### Sin internet
+Desde la v1.2.3 (RFC-022), la aplicación no pide nada a internet: Bootstrap sale de `node_modules` (por `angular.json`), la fuente Inter de `frontend/public/fonts` y no se usa ningún CDN. Solo se necesita internet **una vez**, para descargar las dependencias: `npm install` en `frontend/` y la primera ejecución de `mvnw`, que descarga Maven y las librerías a `~/.m2`. Después, backend, frontend y base de datos funcionan en la misma máquina con la red desconectada. Detalle y comprobación en `SETUP.md`.
 
-### Administrador
-- **DNI:** `87654321`
-- **Contraseña:** `123456`
+## 🔑 Credenciales de prueba
 
-### Paciente (Ejemplo)
-- **DNI:** `12345678`
-- **Contraseña:** `123456`
+Todas con la clave **`123456`** (datos ficticios de `database/BDPostaMedica.sql`):
 
-## 📡 Endpoints Principales (API)
+| Rol | Pantalla de acceso | DNI | Para qué sirve en la demostración |
+|---|---|---|---|
+| Paciente | `/login-paciente` | `12345678` (Juan Perez Gomez) | Reservar, ver "Mis citas" e historial |
+| Médico | `/login-medico` | `10000001` (Jorge Santos Ruiz) | Pacientes; sus listas de citas empiezan vacías: se llenan al reservar como paciente |
+| Médico | `/login-medico` | `10000006` · `10000002` · `10000004` | Ya tienen una cita Pendiente · Confirmada · Cancelada |
+| Administrador | `/login-admin` | `87654321` | Pacientes, médicos, informes y gráficos |
+
+Las citas abiertas de ejemplo (2, 6 y 8) se fechan la semana siguiente al día en que se carga la BD (RFC-023), así que nunca aparecen vencidas.
+
+## 📡 Endpoints principales
+
+Todos piden el token (`Authorization: Bearer <token>`) salvo `POST /login`, `POST /api/paciente/crear` (registro) y `GET /api/especialidad`.
 
 | Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/api/paciente` | Listar todos los pacientes |
-| POST | `/api/paciente/crear` | Registrar nuevo paciente |
-| PUT | `/api/paciente/actualizar/{id}` | Actualizar datos de paciente |
-| DELETE | `/api/paciente/eliminar/{id}` | Eliminar paciente (Cascade) |
-| GET | `/api/medico` | Listar médicos |
-| GET | `/api/cita` | Listar citas |
-| POST | `/api/auth/login` | Autenticación de usuarios |
+|---|---|---|
+| POST | `/login` | Inicia sesión (paciente, médico o administrador) y devuelve el token |
+| POST | `/api/paciente/crear` | Registro de paciente |
+| GET / POST | `/api/cita` | Citas del usuario / reservar una cita |
+| GET | `/api/citas/medico/{id}?estado=Pendiente` | Citas de un médico por estado |
+| PUT | `/api/citas/medico/{id}/{idCita}/estado` | El médico confirma o cancela |
+| GET | `/api/citas/medico/{id}/pacientes` | Pacientes de un médico |
+| GET | `/api/paciente`, `/api/medico` | Listados (administrador) |
+| GET | `/api/reportes/dashboard`, `/resumen`, `/ingresosMensuales` | Informes (administrador) |
 
-## ✨ Características Destacadas
+## 🧪 Pruebas
 
-- **Eliminación en Cascada:** Al eliminar un paciente, el sistema elimina automáticamente sus citas e historias clínicas asociadas para mantener la integridad de la base de datos.
-- **Validaciones:** El frontend incluye validaciones de formularios y manejo de errores HTTP (404, 409, 500).
-- **Dashboard Admin:** Panel exclusivo para administradores con acceso a reportes y gestión CRUD completa.
-- **Seguridad:** Contraseñas encriptadas (preparado para BCrypt) y autenticación basada en roles.
+La regresión completa (compilación, unitarias del frontend, `mvnw test`, Playwright y la batería P01–P28 con la BD recargada) se ejecuta con `node e2e/bateria/correr.cjs <carpeta fuera del repo>`; ver `e2e/bateria/LEEME.md` y `docs/PRUEBAS.md`.
 
-## 📝 Notas de Desarrollo
+## 📝 Notas
 
-- El proyecto utiliza `Standalone Components` en Angular, eliminando la necesidad de `app.module.ts`.
-- La configuración de CORS está habilitada globalmente en el backend para permitir peticiones desde `localhost:4200`.
-- Para regenerar la base de datos, ejecutar siempre `database/BDPostaMedica.sql` completo; incluye sentencias `DROP DATABASE IF EXISTS` (comentadas por seguridad) y recreación de tablas.
-
----
-**Desarrollado para el Centro Médico Valdiviezo**
-*Noviembre 2025*
+- La documentación del mantenimiento (RFC, bitácora, hallazgos y líneas base LB-n) está en `docs/`.
+- Problemas conocidos abiertos: `docs/HALLAZGOS.md`. Por ejemplo, borrar un paciente elimina sus citas e historia en cascada (H-056) y ninguna pantalla marca una cita como Atendida (H-055).
+- CORS permite solo `http://localhost:4200` por defecto (`CORS_ORIGINS`).
