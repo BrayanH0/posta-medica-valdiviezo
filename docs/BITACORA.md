@@ -2114,3 +2114,9 @@ Ese PR también se une con **"Create a merge commit"**.
 - **Evidencia:** `docs/evidencias/t38-rfc023-datos.txt`. Con la semilla nueva: 0 citas incoherentes y U149/U150 2/2. Con la de `develop`: U149/U150 0/2 (`[2 2023-07-02 Confirmada, 6 2023-07-06 Pendiente, 8 2023-07-08 Pendiente]`). Después se recargó la semilla nueva.
 - **Error propio:** en la pregunta al usuario dije que 8 de las 21 citas caían en fin de semana. Eran 9 y ahora quedan 7. No cambia la decisión; corregido en RFC-023 y H-064.
 - **Pendiente (H-064, parcial):** las 7 citas de fin de semana, los varones en Ginecología y la historia de 2023.
+
+### [2026-12-03 13:43–13:50] Merge de `develop` (RFC-022, PR #89) en `feature/rfc-023-datos-ejemplo`
+- **Qué:** `git merge develop` (merge, no rebase; commit `2c4514b`). Solo hubo conflicto en `docs/BITACORA.md`, `docs/HALLAZGOS.md` y `docs/PRUEBAS.md`; ningún otro archivo. Causa: ambas ramas añadieron entradas al final de los mismos documentos.
+- **Resolución:** se conservan los dos bloques, primero el de RFC-022 y luego el de RFC-023, sin perder ni duplicar. HALLAZGOS: H-063 (022) y luego H-064 (023). PRUEBAS: nota de E15 (022) y luego nota de datos de ejemplo (023). BITACORA: entradas de RFC-022 y RFC-023 (ambas de la tarea 38). Numeración revisada: sin H-xxx repetidos, sin marcas de conflicto en el repositorio.
+- **Evidencia (corrida aislada con `correr.cjs`, HEAD `2c4514b`, 0 cambios sin commit, 13:44:58–13:49:41; salida fuera del repo):** `ng build` exit 0; frontend 32/32 y 103/103; `mvn test` 188/188; Playwright 113/113 con `--workers=1`; batería P01–P28 con la BD recargada: 28 de 28 (P28 17/17; en P11/P18, con el backend apagado, el fallo de red es el resultado esperado).
+- **Servidores:** backend (pid 29436) y `ng serve` (pid 3428) los arrancó `correr.cjs` y los detuvo al final; 8080 y 4200 libres. Sin push.
