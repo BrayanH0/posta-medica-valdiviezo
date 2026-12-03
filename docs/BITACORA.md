@@ -2179,3 +2179,9 @@ Ese PR también se une con **"Create a merge commit"**.
 - **Alternativas descartadas:** desconectar el adaptador de red (afecta al equipo del usuario; queda para él, SETUP sección 7); correr la batería P01–P28 y la regresión (no es un cambio de código).
 - **Errores propios:** primer arranque del backend mal escrito (`cmd /c cd … && mvnw.cmd`); tiempo perdido con el ratón; una primera lectura equivocada del `PUT` con nombre vacío (`fill('')` no actualizó el modelo; repetido con el evento `input`); borré a Juan Perez Gomez con "Eliminar paciente" (intencional) y recargué la semilla a las 16:07:37.
 - **Servidores al terminar:** los dos que arranqué quedaron **apagados** (`taskkill /PID 29492 /T /F` y `taskkill /PID 4172 /T /F`, 16:10); 8080 y 4200 libres; solo MySQL (PID 7816, :3306), que ya estaba encendido. BD local recargada con la semilla (21 citas, 16:09:55). Sin push.
+
+### [2026-12-03 16:12–16:16] Hallazgos de la UAT registrados en HALLAZGOS (tarea 41, rama `develop`)
+- **Pedido del usuario (chat):** registrar en `docs/HALLAZGOS.md` los problemas nuevos de la UAT (2.1, 2.2, 2.4, 2.6, 2.7, 2.8, 2.9, 10, 11 y 13), con gravedad y enlace a `INFORME-UAT.md`; los ya existentes (H-032, H-064, AUD-DIS-12/13) solo se enlazan. Commit en `develop`.
+- **Qué se cambió:** `docs/HALLAZGOS.md`: filas H-065 a H-074 (una por problema, en el orden del pedido) y una nota que mapea los problemas ya conocidos a H-032, H-064, AUD-DIS-12 y AUD-DIS-13. No se tocó código ni pruebas.
+- **Decisión de redacción:** 2.7 y 2.8 son el mismo origen que AUD-DIS-13; el usuario pidió registrarlos como nuevos, así que H-069 y H-070 llevan número propio y remiten al análisis de AUD-DIS-13 (no se copia). El problema 3 del informe (borrado de paciente con un solo confirm) no estaba en la lista y no se registró. No se abrieron issues de GitHub (sin registro de números).
+- **Gravedades:** H-065 Media; H-069 y H-070 Media (como AUD-DIS-13); el resto Baja.
