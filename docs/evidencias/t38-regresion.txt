@@ -1,0 +1,67 @@
+Tarea 38 — Regresión completa aislada sobre la unión de RFC-022, RFC-023 y docs/pre-expo, prueba sin red y línea base
+Fecha: 2026-12-02. Horas de los resumen.txt de correr.cjs y de `date`. Carpetas de salida en el scratchpad de la sesión (fuera del repo).
+
+1) Unión local (temporal, sin push): rama tmp/union-pre-expo = develop 634b13f + feature/rfc-022-sin-cdn (3a9f470)
+   + feature/rfc-023-datos-ejemplo (e977744) + docs/pre-expo (2 merges). HEAD c9ad691, 0 cambios sin commit.
+   Conflictos al unir: docs/HALLAZGOS.md (H-063 frente a H-064), docs/PRUEBAS.md (nota E15 frente a nota RFC-023) y
+   docs/BITACORA.md (entrada RFC-022 frente a RFC-023). Los 3 eran inserciones en el mismo punto; se conservaron
+   ambos lados en orden 022 → 023. docs/pre-expo se unió sin conflictos.
+   Commits posteriores a la corrida, solo de documentos: 9501ecd (RFC-023, nota de PRUEBAS) y los de docs/pre-expo
+   con esta evidencia y la bitácora.
+
+2) node e2e/bateria/correr.cjs <scratchpad>/corrida-union  (JWT_SECRET generado para la corrida, no se muestra)
+[19:48:02] rama tmp/union-pre-expo, HEAD c9ad691, cambios sin commit: 0
+[19:48:12] fin ng-build exit=0
+[19:48:23] fin fe-32 exit=0          (32 de caracterización)
+[19:48:30] fin fe-todas exit=0       TOTAL: 103 SUCCESS
+[19:48:58] fin mvn-test exit=0       Tests run: 188, Failures: 0, Errors: 0, Skipped: 0  (186 + U149/U150)
+[19:50:54] fin playwright exit=0     113 passed (1.7m), --workers=1  (109 + E15 ×4)
+[19:50:55] BD recargada (exit=0, citas=21)
+[19:52:23] fin bateria-on exit=0
+[19:52:45] fin bateria-off exit=0
+[19:52:46] BD recargada (exit=0, citas=21); fin. Backend y frontend de la corrida detenidos por correr.cjs.
+Batería P01–P28: 28 de 28 (mismos resultados que LB-14; ver 4). Líneas clave:
+  P13 POST duplicado 409; P13 BD reservas: 1
+  P14 total=3 paciente1=3 distintos=1 BD=22|3
+  P16 recibidas=3 delPaciente1=3 tarjetas=3 peticiones=7
+  P20 pantalla = SELECT (cita 22); P21 BD: 22 | 1 | 2 | Confirmada; P22 BD: 24 | 1 | 3 | Cancelada
+  P23 20/20 iguales; P26 codigos {"200":1,"409":9}, BD filas: 1; P27 BD: 3,1
+  P28 /fecha para paciente (medico/fecha 2/2026-12-08): n=1 campos=estado_cita,hora_cita OK
+  P28 17/17 como se esperaba
+  P11 apagado (4 pantallas): "No se pudo conectar con el servidor. Intente nuevamente." filas:0 tabla:0
+  P18 ERR_CONNECTION_REFUSED, url:/login-paciente, ls:{}
+
+3) Línea base: la misma corrida sobre develop 634b13f (código de LB-14), <scratchpad>/corrida-develop
+[19:53:16] rama develop, HEAD 634b13f, cambios sin commit: 0
+ng-build 0; fe-32 0; fe-todas TOTAL: 103 SUCCESS; mvn-test Tests run: 186, Failures: 0; playwright 109 passed (1.8m);
+bateria-on 0; bateria-off 0; [19:58:03] BD recargada (citas=21), fin.
+
+4) diff (sin las líneas "# hora") develop < > unión
+== bateria.txt
+35c35
+< P05 mis-citas: 2023-07-01 - 09:00:00 ; 2023-07-06 - 09:00:00
+---
+> P05 mis-citas: 2023-07-01 - 09:00:00 ; 2026-12-07 - 09:00:00
+144c144
+< P28 /fecha para paciente (medico/fecha 2/2023-07-02): n=1 campos=estado_cita,hora_cita OK
+---
+> P28 /fecha para paciente (medico/fecha 2/2026-12-08): n=1 campos=estado_cita,hora_cita OK
+== bateria-apagado.txt
+(sin diferencias)
+Las 2 diferencias son la fecha de las citas 6 y 2, que RFC-023 movió a la semana siguiente. P05 verifica el login y
+P28 el resultado OK: los dos iguales.
+
+5) Sin red (unión, servidores de desarrollo, 2026-12-02 19:47:23–19:47:37): Chromium con
+   --host-resolver-rules="MAP * ~NOTFOUND , EXCLUDE localhost" (solo resuelve localhost, como un equipo sin internet).
+control cdn.jsdelivr.net -> falla: page.goto: net::ERR_NAME_NOT_RESOLVED at https://cdn.jsdelivr.net/
+[paciente] /welcome "Hola, Juan"; /paciente/registrar-cita "Registrar nueva cita"; /paciente/mis-citas "Mis citas";
+           /paciente/historial-medico "Historial médico". externas: 0, fallidas: 0, errores JS: 0, --bs-blue=#0d6efd
+[medico]   /medico-dashboard "Hola, Jorge"; pacientes, citas-pendientes, citas-aprobadas, citas-canceladas con su h1.
+           externas: 0, fallidas: 0, errores JS: 0
+[admin]    /admin/inicio "Hola, Admin"; pacientes, medicos, reportes "Reportes y Estadísticas", cant-estado-cita "Gráficos".
+           externas: 0, fallidas: 0, errores JS: 0
+peticiones totales observadas: 877
+Primer intento (19:45:38) descartado: el script navegaba antes de que terminara el login y todas las rutas mostraron
+la pantalla de acceso (fallo del script, no de la app: comprobado con dbg.cjs, el login llega a /welcome con y sin DNS).
+No se desconectó el adaptador de red del equipo; la simulación es en el navegador (más E15, que aborta toda petición
+que no vaya a localhost).
