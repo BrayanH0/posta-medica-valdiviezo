@@ -1,0 +1,29 @@
+RFC-025 (tarea 42): evidencia. Rama fix/rfc-025-validaciones, HEAD 14a12ef, 0 cambios sin commit.
+Horas reales del sistema (date / resumen.txt de correr.cjs).
+
+1. Prueba en rojo (código anterior, solo las pruebas E2E nuevas, 2026-12-03 16:22:08)
+----------------------------------------------------------------------------------
+Backend y frontend con el código de develop (e46f532) + E16 y E17:
+  3 failed
+    admin-editar-paciente-vacio.spec.ts:11  editar un paciente con Nombres vacío no guarda y avisa
+        (no aparece [role="alert"] en el modal: la petición salía con nombres "")
+    registro-dni-repetido.spec.ts:11        la API responde 409 con su mensaje y sin texto SQL
+        Expected: 409   Received: 500
+    registro-dni-repetido.spec.ts:18        la pantalla de registro muestra el mismo mensaje con un DNI repetido
+        Expected: 409   Received: 500
+
+2. Regresión aislada de la rama (e2e/bateria/correr.cjs; HEAD 14a12ef; 16:24:02 a 16:28:28)
+-------------------------------------------------------------------------------------------
+ng build exit 0
+frontend caracterización: TOTAL: 32 SUCCESS
+frontend todas: TOTAL: 107 SUCCESS (103 + U159 a U162)
+mvn test: Tests run: 196, Failures: 0, Errors: 0, Skipped: 0 (188 + U151 a U158)
+Playwright --workers=1: 116 passed (1.7m) (113 + E16 + E17 x2)
+Batería P01-P28 con la BD recargada: 28 de 28 (26 con backend encendido, P11 y P18 con el backend apagado); P28 17/17 como se esperaba
+Puertos 8080 y 4200 libres al terminar; BD recargada (citas=21)
+
+3. Línea base: la misma corrida sobre develop e46f532 (17:07:43 a 17:12:23)
+---------------------------------------------------------------------------
+ng build 0; frontend 32 y 103; mvn test 188/188; Playwright 113 passed (1.7m); batería 28 de 28.
+Diff de bateria.txt y de bateria-apagado.txt contra la rama (sin la línea "# hora"): vacío (sin diferencias).
+Pruebas existentes modificadas: ninguna.
