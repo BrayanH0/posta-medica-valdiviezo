@@ -59,7 +59,7 @@ Las pruebas de navegador se hacen con Playwright, **una pestaña nueva por caso*
 - Tipo: Sistema/E2E (navegador de punta a punta)
 - Qué se hace: abrir `/login-paciente`, escribir `12345678` / `123456`, pulsar "Iniciar Sesión".
 - Esperado: redirige a la pantalla del paciente y guarda la sesión.
-- Obtenido: red `200 POST /login`; URL final `/welcome`; localStorage `{"userId":"1","userName":"Juan Perez Gomez","userType":"paciente"}`. "Mis Citas" muestra datos reales: `2023-07-01 - 09:00:00 Atendida Médico: Jorge Santos Ruiz … 2023-07-06 - 09:00:00 Pendiente Médico: Roberto Gomez Bolaños`.
+- Obtenido: red `200 POST /login`; URL final `/welcome`; localStorage `{"userId":"1","userName":"Juan Perez Gomez","userType":"paciente"}`. "Mis Citas" muestra datos reales: `2023-07-01 - 09:00:00 Atendida Médico: Jorge Santos Ruiz … 2023-07-06 - 09:00:00 Pendiente Médico: […]` (nombre real ocultado el 2026-12-02, tarea 38).
 - Resultado: **PASA**
 
 ### P06 — Login por formulario: médico
