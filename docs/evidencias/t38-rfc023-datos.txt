@@ -1,0 +1,33 @@
+RFC-023 (tarea 38) — datos de ejemplo coherentes con la fecha de carga. MySQL local, 2026-12-02 (~19:15).
+
+1) Citas tras cargar database/BDPostaMedica.sql de la rama feature/rfc-023-datos-ejemplo (CURDATE() = 2026-12-02, miércoles):
+idCita pac med fecha_cita  dia        hora      estado
+ 1      1   1  2023-07-01  Saturday   09:00:00  Atendida
+ 2      2   2  2026-12-08  Tuesday    10:00:00  Confirmada   <- antes 2023-07-02
+ 3      3   3  2023-07-03  Monday     11:00:00  Atendida
+ 4      4   4  2023-07-04  Tuesday    12:00:00  Cancelada
+ 5      5   5  2023-07-05  Wednesday  13:00:00  Atendida
+ 6      1   6  2026-12-07  Monday     09:00:00  Pendiente    <- antes 2023-07-06
+ 7      2   8  2023-07-07  Friday     10:00:00  Atendida
+ 8      3  10  2026-12-09  Wednesday  11:00:00  Pendiente    <- antes 2023-07-08
+ 9..21: sin cambios (todas Atendida, 2023-08-05 a 2023-12-24)
+Incoherentes (pasada abierta o futura cerrada): 0. Por estado: Pendiente 2, Confirmada 1, Cancelada 1, Atendida 17 (igual que antes).
+
+2) Fórmula del lunes siguiente para los 7 días de carga posibles (DATE_ADD(d, INTERVAL 7-WEEKDAY(d) DAY), +8, +9):
+2026-11-30 Monday    -> 2026-12-07 / Tuesday / Wednesday
+2026-12-01 Tuesday   -> 2026-12-07 / Tuesday / Wednesday
+2026-12-02 Wednesday -> 2026-12-07 / Tuesday / Wednesday
+2026-12-03 Thursday  -> 2026-12-07 / Tuesday / Wednesday
+2026-12-04 Friday    -> 2026-12-07 / Tuesday / Wednesday
+2026-12-05 Saturday  -> 2026-12-07 / Tuesday / Wednesday
+2026-12-06 Sunday    -> 2026-12-07 / Tuesday / Wednesday
+(nunca hoy; siempre lunes a miércoles de la semana siguiente)
+
+3) U149 y U150 (DatosEjemploCoherentesIntegracionTest):
+- semilla nueva: Tests run: 2, Failures: 0, Errors: 0
+- semilla de develop (git show develop:database/BDPostaMedica.sql | mysql): Tests run: 2, Failures: 2
+  "citas cuyo estado no corresponde a su fecha ==> expected: <[]> but was: <[2 2023-07-02 Confirmada, 6 2023-07-06 Pendiente, 8 2023-07-08 Pendiente]>"
+  Después se recargó la semilla nueva.
+
+4) Análisis de dependencias (antes de cambiar el script; ver RFC-023, "Análisis de impacto"): ninguna prueba verifica las
+fechas de las citas 2, 6 y 8. Se conservan ids, pacientes, médicos, horas, motivos y estados de las 21 citas.

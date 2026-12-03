@@ -2095,3 +2095,13 @@ git push -u origin merge/hotfix-v1.2.2-a-develop
 gh pr create --base develop --head merge/hotfix-v1.2.2-a-develop --title "Merge master (v1.2.1 y v1.2.2) en develop" --body "Devuelve a develop los hotfix RFC-021 v1.2.1 (LB-13) y v1.2.2 (LB-14). En docs/BITACORA.md se conservan la entrada de la auditoria y las de los hotfix. Generated with Claude Code (https://claude.com/claude-code)"
 ```
 Ese PR también se une con **"Create a merge commit"**.
+
+### [2026-12-02 18:30–19:20] RFC-023: datos de ejemplo coherentes con la fecha actual (tarea 38, rama `feature/rfc-023-datos-ejemplo`)
+- **Análisis previo (pedido del usuario, antes de tocar el script):** se revisaron la batería, Playwright, el backend y el frontend en busca de dependencias de las fechas y los ids de la semilla. La tabla está en `docs/rfc/RFC-023.md`. P21 confirma la cita 22 fija (la que crea P12), así que no se pueden agregar ni quitar citas. P14 y P16 cuentan las citas del paciente 1 y sus peticiones por médico. E10 y E13 necesitan una Pendiente del médico 6, una Confirmada del médico 2 y una Cancelada del médico 4. El paso de P02 consulta `/citas/medico/1/fecha/2023-07-01` (la cita 1). Ninguna prueba verifica las fechas de las citas 2, 6 y 8.
+- **Decisión del usuario:** alcance mínimo, con lo que no cambia lo que verifica ninguna prueba. La otra opción (mover también las citas pasadas de fin de semana) obligaba a cambiar la fecha del paso de P02 en `bateria.cjs`.
+- **Causa:** fechas fijas de 2023 escritas a mano, y 3 citas abiertas (2 Confirmada, 6 y 8 Pendientes). Una cita abierta con fecha fija siempre termina vencida.
+- **Cambio:** las 3 citas pasan a `DATE_ADD(CURDATE(), INTERVAL 7|8|9 - WEEKDAY(CURDATE()) DAY)`, es decir, lunes, martes y miércoles de la semana siguiente a la carga. Ids, pacientes, médicos, horas, motivos y estados se conservan. La fórmula se probó para los 7 días de carga posibles.
+- **Alternativas descartadas:** fechas fijas nuevas, cambiar estados y agregar citas (corre los ids de P12 y P21), mover las de fin de semana (no elegida) y un proceso que cierre las vencidas (lógica de negocio, H-055).
+- **Evidencia:** `docs/evidencias/t38-rfc023-datos.txt`. Con la semilla nueva: 0 citas incoherentes y U149/U150 2/2. Con la de `develop`: U149/U150 0/2 (`[2 2023-07-02 Confirmada, 6 2023-07-06 Pendiente, 8 2023-07-08 Pendiente]`). Después se recargó la semilla nueva.
+- **Error propio:** en la pregunta al usuario dije que 8 de las 21 citas caían en fin de semana. Eran 9 y ahora quedan 7. No cambia la decisión; corregido en RFC-023 y H-064.
+- **Pendiente (H-064, parcial):** las 7 citas de fin de semana, los varones en Ginecología y la historia de 2023.
