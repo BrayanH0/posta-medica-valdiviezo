@@ -68,7 +68,7 @@ Todas con la clave **`123456`** (datos ficticios de `database/BDPostaMedica.sql`
 | Médico | `/login-medico` | `10000006` · `10000002` · `10000004` | Ya tienen una cita Pendiente · Confirmada · Cancelada |
 | Administrador | `/login-admin` | `87654321` | Pacientes, médicos, informes y gráficos |
 
-Las citas abiertas de ejemplo (2, 6 y 8) se fechan la semana siguiente al día en que se carga la BD (RFC-023), así que nunca aparecen vencidas.
+Las citas abiertas de ejemplo (2, 6 y 8) se fechan el próximo martes (2 y 6) o miércoles (8) posterior al día en que se carga la BD (RFC-023 y RFC-024), así que nunca aparecen vencidas ni en fin de semana.
 
 ## 📡 Endpoints principales
 

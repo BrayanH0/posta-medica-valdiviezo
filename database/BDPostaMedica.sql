@@ -258,19 +258,22 @@ INSERT INTO Administrador (nombres, apellidos, dni, clave, rol) VALUES
 
 -- Citas (Mixed states)
 -- RFC-023: las citas pasadas están Atendidas (4) o Canceladas (3). Las 3 que siguen abiertas (Pendiente 1 o
--- Confirmada 2: ids 2, 6 y 8) se fechan la semana siguiente a la carga del script (lunes, martes y miércoles,
--- días en que atienden todos los médicos), así nunca hay una cita vencida en Pendiente o Confirmada.
--- WEEKDAY() da 0 el lunes: CURDATE() + (7 - WEEKDAY) días es siempre el lunes siguiente, nunca hoy.
+-- Confirmada 2: ids 2, 6 y 8) se fechan después de la carga del script, así nunca hay una cita vencida en
+-- Pendiente o Confirmada.
+-- RFC-024: caen siempre en el PRÓXIMO MARTES (citas 2 y 6) o miércoles (cita 8) posterior al día de carga (si se
+-- carga un martes, el martes de la semana siguiente), días en que atienden todos los médicos; nunca sábado ni domingo.
+-- WEEKDAY() da 0 el lunes; MOD(WEEKDAY + 6, 7) son los días desde el último martes (0 el martes), así que
+-- 7 - MOD(...) da de 1 a 7 días: el martes siguiente, nunca hoy. El miércoles es un día más (8 - MOD(...)).
 -- Ids, pacientes, médicos, horas, motivos y estados no cambian (las pruebas dependen de ellos; ver RFC-023).
 INSERT INTO Cita (id_paciente, id_medico, fecha_cita, hora_cita, motivo, estado_cita) VALUES
 (1, 1, '2023-07-01', '09:00', 'Chequeo general', 4), -- Atendida (50.00)
-(2, 2, DATE_ADD(CURDATE(), INTERVAL 8 - WEEKDAY(CURDATE()) DAY), '10:00', 'Consulta pediátrica', 2), -- Confirmada: martes siguiente
+(2, 2, DATE_ADD(CURDATE(), INTERVAL 7 - MOD(WEEKDAY(CURDATE()) + 6, 7) DAY), '10:00', 'Consulta pediátrica', 2), -- Confirmada: próximo martes
 (3, 3, '2023-07-03', '11:00', 'Dolor de pecho', 4), -- Atendida (80.00)
 (4, 4, '2023-07-04', '12:00', 'Problemas de piel', 3), -- Cancelada
 (5, 5, '2023-07-05', '13:00', 'Control ginecológico', 4), -- Atendida (75.00)
-(1, 6, DATE_ADD(CURDATE(), INTERVAL 7 - WEEKDAY(CURDATE()) DAY), '09:00', 'Dolor cabeza', 1), -- Pendiente: lunes siguiente
+(1, 6, DATE_ADD(CURDATE(), INTERVAL 7 - MOD(WEEKDAY(CURDATE()) + 6, 7) DAY), '09:00', 'Dolor cabeza', 1), -- Pendiente: próximo martes
 (2, 8, '2023-07-07', '10:00', 'Vacuna', 4), -- Atendida (60.00)
-(3, 10, DATE_ADD(CURDATE(), INTERVAL 9 - WEEKDAY(CURDATE()) DAY), '11:00', 'Revision', 1), -- Pendiente: miércoles siguiente
+(3, 10, DATE_ADD(CURDATE(), INTERVAL 8 - MOD(WEEKDAY(CURDATE()) + 6, 7) DAY), '11:00', 'Revision', 1), -- Pendiente: próximo miércoles
 (6, 1, '2023-08-05', '09:00', 'Consulta General', 4),
 (7, 3, '2023-08-10', '10:00', 'Chequeo Corazon', 4),
 (8, 2, '2023-08-15', '11:00', 'Pediatria Control', 4),
