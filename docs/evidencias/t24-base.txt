@@ -53,7 +53,7 @@ P27 reservar-de-nuevo 200 idCita:36
 P27 BD: 3,1,1 (estados en orden de idCita)
 X especialidad: Medicina General,Pediatr├¡a,Cardiolog├¡a,Dermatolog├¡a,Ginecolog├¡a
 X especialidad HEX id2: 50656469617472E2949CC2A161
-X pacientes 6-15: 6=Pedro Castillo/60000001, ... (nombres reales; ver H-042)
+X pacientes 6-15: 6=[…]/60000001, ... (nombres reales; ver H-042) [nombre ocultado el 2026-12-02, tarea 38]
 X conteos: 15 15 1 5 75 5 11 5 5 (paciente medico admin especialidad disponibilidad historia evolucion cie ubigeo)
 
 == backend apagado (bateria-apagado.txt)

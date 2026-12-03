@@ -1,0 +1,37 @@
+Release v1.2.3 (LB-15) - regresión aislada sobre release/1.2.3
+==============================================================
+Generada con e2e/bateria/correr.cjs. HEAD d9214b8, 0 cambios sin commit.
+Fecha: 2026-12-03, 13:58:06 a 14:02:38 (hora local del sistema). Puertos 8080 y 4200 libres antes y después.
+Salida completa en una carpeta fuera del repositorio (los registros del backend no se versionan).
+
+Resumen de la corrida (resumen.txt)
+-----------------------------------
+[13:58:06] rama release/1.2.3, HEAD d9214b8, cambios sin commit: 0
+[13:58:14] fin ng-build exit=0
+[13:58:21] fin fe-32 exit=0            -> TOTAL: 32 SUCCESS
+[13:58:28] fin fe-todas exit=0         -> TOTAL: 103 SUCCESS
+[13:58:54] fin mvn-test exit=0         -> Tests run: 188, Failures: 0, Errors: 0, Skipped: 0 ("Building centro_valdiviezo 1.2.3")
+[13:58:54] backend arrancado (pid 24284), frontend arrancado (pid 3320)
+[14:00:48] fin playwright exit=0       -> 113 passed (1.7m), --workers=1
+[14:02:15] fin bateria-on exit=0       -> P01-P28 con la BD recargada (P28 17/17 como se esperaba)
+[14:02:38] fin bateria-off exit=0      -> P11 y P18 con el backend apagado (el fallo de red es el resultado esperado)
+[14:02:38] backend detenido (pid 24284), frontend detenido (pid 3320); BD recargada (citas=21)
+
+Batería: 28 pruebas (P01 a P28) ejecutadas; ninguna con resultado distinto del esperado.
+Comparación: bateria.txt y bateria-apagado.txt son idénticos (sin contar la línea "# hora") a los de la corrida del
+merge de develop en feature/rfc-023-datos-ejemplo del 2026-12-03 13:44-13:49 (mismo código, misma semilla).
+Sin "already in use" en backend.log.
+
+Qué cambia el código respecto de v1.2.2 (git diff --name-status v1.2.2..HEAD, sin documentos)
+---------------------------------------------------------------------------------------------
+A backend/src/test/java/com/centro_valdiviezo/backend/DatosEjemploCoherentesIntegracionTest.java   (RFC-023, nueva)
+M database/BDPostaMedica.sql                                                                       (RFC-023)
+A e2e/tests/sin-red-medico-pacientes.spec.ts                                                       (RFC-022, nueva)
+M frontend/src/app/features/medico/medico-pacientes/medico-pacientes.component.html                (RFC-022)
+M frontend/src/index.html                                                                          (RFC-022)
+(más la versión 1.2.3 en backend/pom.xml, frontend/package.json y frontend/package-lock.json)
+Ninguna prueba existente fue modificada ni borrada.
+
+Límites
+-------
+Solo Chromium. Sin comparación contra el tag LB-15 (aún no existe). Despliegue real en Vercel: sin registro.

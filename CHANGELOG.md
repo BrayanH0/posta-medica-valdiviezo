@@ -9,6 +9,40 @@ Las versiones siguen el formato MAYOR.MENOR.PARCHE:
 
 ---
 
+## [1.2.3] — rama `release/1.2.3` (2026-12-03; se publica al unirla a `master`)
+
+Línea base: **LB-15**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.3`. Versión anterior: `1.2.2` (LB-14). Preparación para la exposición del 2026-12-05: la aplicación funciona sin internet y los datos de ejemplo tienen fechas coherentes.
+
+### Mejoras
+- **La aplicación ya no pide nada a internet** (RFC-022; H-053). Se quitaron de `index.html` los 3 enlaces a Bootstrap y Font Awesome en CDN: Bootstrap se carga solo desde `node_modules` y Font Awesome no se usaba. Con la red caída o lenta, la pantalla se pinta igual. Prueba nueva E15: paciente, médico y administrador recorren sus pantallas sin red y no sale ninguna petición fuera de `localhost`.
+- **En "Pacientes" del médico se puede pulsar "Resumen" en cualquier ancho** (RFC-022; H-063). Entre 761 y 1249 px la tabla era más ancha que su tarjeta y el botón de las 4 filas quedaba recortado. Ahora la tabla pasa a tarjetas hasta 1200 px, igual que Pacientes del administrador.
+
+### Correcciones
+- **Las citas abiertas de ejemplo ya no aparecen vencidas** (RFC-023; H-064, **parcial**). Las citas 2, 6 y 8 estaban fechadas en julio de 2023. Ahora se fechan la semana siguiente al día en que se carga la base (lunes, martes y miércoles). Ids, pacientes, médicos, horas y estados no cambian. Pruebas nuevas U149 y U150.
+
+### También entra
+- **Documentación para la exposición** (rama `docs/pre-expo`, PR #91): `README.md` y `SETUP.md` reescritos para la v1.2.x (carga de la BD, `JWT_SECRET`, `mvnw.cmd`, sección "sin internet", credenciales de los 3 roles); 18 capturas de `docs/entrega/pantallas/` regeneradas; 11 evidencias que mostraban nombres reales de personas quitadas (lista y modo de recuperarlas en `docs/evidencias/QUITADAS-2026-12-02.md`) y los apellidos ocultos en 5 documentos (H-042).
+- Registro de la regresión de la unión de las 3 ramas: `docs/evidencias/t38-regresion.txt`.
+
+### Issues que se cierran con esta versión
+Ninguno: H-053, H-063 y H-064 no tienen número de issue en GitHub (sin registro).
+
+### Antes de actualizar
+- No hay variables de entorno nuevas, ni cambios en el código del backend ni en las dependencias.
+- **Hay que recargar la base** con `database/BDPostaMedica.sql` para que las citas 2, 6 y 8 tomen las fechas nuevas (borra los datos locales). Sin recargarla todo funciona igual, pero esas citas siguen vencidas.
+
+### Lo que sigue pendiente
+- **H-064** sigue abierto en dos partes: 7 de las 21 citas caen en fin de semana y hay pacientes varones en Ginecología (citas 5, 13 y 19).
+- Del `/code-review` del PR #86: la edición de citas del administrador acepta horas y fechas malas (H-061) y el estado Pendiente está fijo en el número 1 (H-062, como H-023).
+- Lo pendiente de la v1.2.1 (H-052, H-037, H-054 a H-060 y H-024) sigue igual.
+- De la revisión de RFC-022 (ver `docs/BITACORA.md`, tarea 38): la frase del orden del CSS de `RFC-022.md` se corrigió en `307981a`; el menú lateral cortado a ~900 px en la captura `rfc022-medico-pacientes-1000.png` (efecto de la captura de página completa) y el orden de carga del JS de Bootstrap y Popper (hoy sin uso, H-034) no tienen corrección registrada.
+- Sin probar: desconectar el adaptador de red del equipo con la aplicación abierta (queda para el usuario antes de la exposición; `SETUP.md`, sección 7).
+
+### Pruebas de esta versión
+Ver la entrada de la tarea 39 en `docs/BITACORA.md` y `docs/evidencias/t39-release-v1.2.3.txt` (regresión aislada sobre `release/1.2.3`).
+
+---
+
 ## [1.2.2] — rama `hotfix/rfc-021-ajustes-code-review` (2026-12-02; se publica al unirla a `master`)
 
 Línea base: **LB-14**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.2`. Versión anterior: `1.2.1` (LB-13). Hotfix complementario de RFC-021.
