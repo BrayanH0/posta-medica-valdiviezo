@@ -6,8 +6,9 @@
 
     <div *ngIf="error" class="error-message ui-alert ui-alert--danger" role="alert">{{ error }}</div>
 
-    <div class="table-container ui-table-card" *ngIf="pacientes">
-        <table class="ui-table ui-table--cards">
+    <!-- RFC-022: 9 columnas no caben con el menú lateral hasta ~1250 px; como en Pacientes del admin, tarjetas hasta 1200 px -->
+    <div class="table-container ui-table-card ui-table-card--angosta" *ngIf="pacientes">
+        <table class="ui-table ui-table--cards ui-table--cards-amplio">
             <thead>
                 <tr>
                     <th>ID</th>
