@@ -113,7 +113,8 @@ export class RegistroComponent {
       },
       error: (error) => {
         console.error('Error al registrar paciente:', error);
-        if (error.status === 500 && error.error?.message?.includes('Duplicate entry')) {
+        // RFC-025: el servidor responde 409 cuando el DNI ya existe (antes 500 con texto SQL, que aquí se buscaba)
+        if (error.status === 409) {
           this.error = 'El DNI ya está registrado. Por favor use otro DNI o inicie sesión.';
         } else {
           this.error = 'Error al registrar. Por favor intente nuevamente.';

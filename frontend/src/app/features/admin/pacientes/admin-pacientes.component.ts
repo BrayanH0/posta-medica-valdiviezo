@@ -14,6 +14,7 @@ export class AdminPacientesComponent implements OnInit {
   pacientes: paciente[] = [];
   pacienteSeleccionado: paciente | null = null;
   modoEdicion = false;
+  errorEdicion = '';
   private elementoOrigen: HTMLElement | null = null;
 
   constructor(private servicePaciente: ServicePaciente) {}
@@ -37,6 +38,7 @@ export class AdminPacientesComponent implements OnInit {
     // RFC-019 (Parte 4), solo presentación (AUD-DIS-05): el foco va al modal al abrirlo y vuelve al botón que lo abrió al cerrarlo
     this.elementoOrigen = document.activeElement as HTMLElement | null;
     this.pacienteSeleccionado = { ...paciente };
+    this.errorEdicion = '';
     this.modoEdicion = true;
     setTimeout(() => document.getElementById('modal-editar-paciente')?.focus());
   }
@@ -60,8 +62,27 @@ export class AdminPacientesComponent implements OnInit {
     }
   }
 
+  /** RFC-025: campos que el alta exige y que la edición no puede dejar vacíos (el teléfono es opcional y la clave no se edita). */
+  camposObligatoriosFaltantes(p: paciente): string[] {
+    const campos: [string, unknown][] = [
+      ['nombres', p.nombres],
+      ['apellidos', p.apellidos],
+      ['DNI', p.dni],
+      ['fecha de nacimiento', p.fecha_nacimiento],
+      ['sexo', p.sexo]
+    ];
+    return campos.filter(([, valor]) => valor === null || valor === undefined || String(valor).trim() === '').map(([nombre]) => nombre);
+  }
+
   guardarCambios() {
     if (this.pacienteSeleccionado && this.pacienteSeleccionado.idPaciente) {
+      // RFC-025: el formulario de Angular no bloquea el envío (lleva novalidate): se revisa aquí y no se llama al servidor
+      const faltan = this.camposObligatoriosFaltantes(this.pacienteSeleccionado);
+      if (faltan.length > 0) {
+        this.errorEdicion = `Faltan campos obligatorios: ${faltan.join(', ')}.`;
+        return;
+      }
+      this.errorEdicion = '';
       this.servicePaciente.actualizarPaciente(
         this.pacienteSeleccionado,
         this.pacienteSeleccionado.idPaciente
@@ -73,7 +94,8 @@ export class AdminPacientesComponent implements OnInit {
         },
         error: (err) => {
           console.error('Error al actualizar:', err);
-          alert('Error al actualizar paciente');
+          // RFC-025: si el servidor rechaza un dato (400), se muestra su mensaje
+          alert(err?.status === 400 && err.error?.message ? err.error.message : 'Error al actualizar paciente');
         }
       });
     }
@@ -120,6 +142,7 @@ export class AdminPacientesComponent implements OnInit {
   cancelarEdicion() {
     this.pacienteSeleccionado = null;
     this.modoEdicion = false;
+    this.errorEdicion = '';
     // Presentación: el foco vuelve al botón que abrió el modal (si la tabla se recargó y ya no existe, no pasa nada)
     this.elementoOrigen?.focus();
     this.elementoOrigen = null;
