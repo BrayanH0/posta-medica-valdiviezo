@@ -34,6 +34,6 @@ export class ServiceCita {
   }
 
   obtenerIngresosMensuales(): Observable<IngresoMensual[]> {
-    return this.http.get<IngresoMensual[]>(`http://localhost:8080/api/reportes/ingresosMensuales`);
+    return this.http.get<IngresoMensual[]>(`${appsettings.apiUrl}api/reportes/ingresosMensuales`);
   }
 }

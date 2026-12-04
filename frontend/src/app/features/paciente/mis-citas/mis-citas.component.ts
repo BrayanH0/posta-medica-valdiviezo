@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { PanelLayoutComponent } from '../../../shared/panel-layout/panel-layout.component';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-mis-citas',
@@ -15,7 +16,7 @@ import { PanelLayoutComponent } from '../../../shared/panel-layout/panel-layout.
 export class MisCitasComponent implements OnInit {
   citas: any[] = [];
   userId: number | null = null;
-  private apiUrl = 'http://localhost:8080/api';
+  private apiUrl = environment.apiUrl + '/api';
 
   constructor(private http: HttpClient, private router: Router) {}
 

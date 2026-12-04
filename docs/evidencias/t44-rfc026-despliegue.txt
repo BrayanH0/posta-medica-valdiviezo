@@ -1,0 +1,33 @@
+Tarea 44 - RFC-026 Preparar el despliegue (rama fix/rfc-026-despliegue)
+Fecha: 2026-12-04 (hora del sistema, comando date)
+
+1. Compilación de producción (frontend/, 18:0x, antes del commit)
+   npx ng build --configuration production -> "Application bundle generation complete" (exit 0).
+   Solo avisos que ya existían (presupuesto inicial y jquery no ESM).
+   Reemplazo de environment comprobado en el bundle generado (dist/, no versionado):
+     - busca "BACKEND-URL": 1 archivo (dist/proyecto_valdiviezo/browser/chunk-3CAKKVBF.js)
+     - busca "localhost:8080": 0 archivos
+   (el marcador sigue ahí a propósito: el usuario lo reemplaza por la URL de Railway antes de compilar)
+
+2. Regresión aislada con e2e/bateria/correr.cjs (HEAD ab4ecaf, 0 cambios sin commit)
+   Rama:  18:06:54 - 18:11:51   (carpeta de salida fuera del repositorio: PROYECTO/regresion-rfc026/rama)
+   Base:  develop 749bf57, 18:17:48 - 18:22:30   (PROYECTO/regresion-rfc026/base)
+
+                         rama            base (develop)
+   ng build              exit 0          exit 0
+   frontend caract.      32/32           32/32
+   frontend todas        107/107         107/107
+   mvn test              196/196         196/196
+   Playwright --workers=1  116/116       116/116
+   Batería P01-P28       28 de 28 (P28 17/17)   igual
+   diff bateria.txt (sin horas)      : vacío
+   diff bateria-apagado.txt          : solo la línea "# hora"
+   Servidores: correr.cjs arrancó y detuvo los suyos (rama: backend 25236 y frontend 5208). 8080 y 4200 libres al terminar.
+   BD local recargada al terminar (citas=21).
+
+3. Limitación de la verificación (lo que NO se pudo probar)
+   MySQL local: versión 8.0.46, lower_case_table_names = 1 (Windows). Ahí "Medico" y "medico" son la misma
+   tabla, así que la regresión local NO distingue el arreglo de mayúsculas: pasaba antes y pasa después.
+   La corrección se verificó solo por inspección (búsqueda de todos los nombres de tabla en @Table, @Query
+   nativas y JPQL), no ejecutándola contra un MySQL de Linux (lower_case_table_names = 0).
+   Pendiente del usuario: cargar BDPostaMedica.sql en Railway y llamar a /api/medico/resumenMedico y /api/medico.

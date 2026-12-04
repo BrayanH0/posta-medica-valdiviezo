@@ -23,7 +23,7 @@ public interface MedicoRepository extends JpaRepository<Medico, Integer> {
     @Query(value = "SELECT * FROM Medico WHERE id_especialidad = ?1", nativeQuery = true)
     List<Medico> findByIdEspecialidad(Integer idEspecialidad);
 
-    @Query(value = "select id_especialidad, count(*) AS cantidad_medicos from medico group by id_especialidad", nativeQuery = true)
+    @Query(value = "select id_especialidad, count(*) AS cantidad_medicos from Medico group by id_especialidad", nativeQuery = true)
     ArrayList<ResumenMedico> getResumenMedicosPorEspecialidad();
 
     @Query(value = "select p from Medico p")

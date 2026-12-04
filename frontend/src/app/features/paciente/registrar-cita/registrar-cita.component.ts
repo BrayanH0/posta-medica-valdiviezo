@@ -5,6 +5,7 @@ import { RouterModule, Router } from '@angular/router';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { calcularHorariosDisponibles, diaDeLaSemana, horaAMinutos, minutosAHora } from './horarios-cita';
 import { PanelLayoutComponent } from '../../../shared/panel-layout/panel-layout.component';
+import { environment } from '../../../../environments/environment';
 
 // Por si el 409 llega sin cuerpo (el backend manda este mismo texto en "message")
 export const MENSAJE_HORARIO_OCUPADO = 'Ese horario ya fue reservado. Elija otra hora.';
@@ -31,7 +32,7 @@ export class RegistrarCitaComponent implements OnInit {
     id_paciente: null
   };
 
-  private apiUrl = 'http://localhost:8080/api';
+  private apiUrl = environment.apiUrl + '/api';
 
   constructor(private http: HttpClient, private router: Router) {}
 
