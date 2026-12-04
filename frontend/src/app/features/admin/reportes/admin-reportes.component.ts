@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Subscription, interval, startWith, switchMap } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-admin-reportes',
@@ -17,7 +18,7 @@ export class AdminReportesComponent implements OnInit, OnDestroy {
     totalIngresos: 0
   };
   resumenCitas: any[] = [];
-  private apiUrl = 'http://localhost:8080/api/reportes';
+  private apiUrl = environment.apiUrl + '/api/reportes';
   private updateSubscription: Subscription | undefined;
 
   constructor(private http: HttpClient) { }

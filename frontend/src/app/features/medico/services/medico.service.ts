@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 // Nombres de estado tal como están en la tabla Estado_Cita
 export type EstadoCita = 'Pendiente' | 'Confirmada' | 'Cancelada';
@@ -36,7 +37,7 @@ export const MENSAJE_SIN_CONEXION = 'No se pudo conectar con el servidor. Intent
   providedIn: 'root'
 })
 export class MedicoService {
-  private apiUrl = 'http://localhost:8080/api/citas/medico';
+  private apiUrl = environment.apiUrl + '/api/citas/medico';
 
   constructor(private http: HttpClient) {}
 

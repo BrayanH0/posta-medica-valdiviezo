@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "medico")
+@Table(name = "Medico")
 public class Medico {
 
     @Id

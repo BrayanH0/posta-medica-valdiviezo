@@ -1,3 +1,5 @@
+import { environment } from '../../../environments/environment';
+
 export const appsettings = {
-    apiUrl: "http://localhost:8080/"
+    apiUrl: environment.apiUrl + "/"
 }
