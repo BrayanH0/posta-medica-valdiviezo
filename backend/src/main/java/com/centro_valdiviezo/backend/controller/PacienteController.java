@@ -1,6 +1,7 @@
 package com.centro_valdiviezo.backend.controller;
 
 import com.centro_valdiviezo.backend.model.Paciente;
+import com.centro_valdiviezo.backend.services.CamposObligatoriosPaciente;
 import com.centro_valdiviezo.backend.services.IPacienteService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -38,6 +39,8 @@ public class PacienteController {
 
     @PutMapping("/actualizar/{id}")
     public Paciente actualizarPaciente(@RequestBody Paciente paciente, @PathVariable Integer id) {
+        // RFC-025: la edición no puede dejar vacíos los campos obligatorios del alta (400 con el detalle)
+        CamposObligatoriosPaciente.exigir(paciente);
         return this.pacienteService.actualizarPaciente(paciente, id);
     }
 

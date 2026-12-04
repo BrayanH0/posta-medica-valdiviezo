@@ -55,6 +55,10 @@
             <input id="ep-ubigeo" class="ui-input" type="number" [(ngModel)]="pacienteSeleccionado.id_ubigeo" name="ubigeo" required>
           </div>
         </div>
+        <!-- RFC-025: aviso cuando falta un campo obligatorio (mismas clases de aviso que el registro) -->
+        <div class="modal-body ui-modal__body" *ngIf="errorEdicion">
+          <div class="error-message ui-alert ui-alert--danger" role="alert">{{ errorEdicion }}</div>
+        </div>
         <div class="form-actions modal-footer ui-modal__foot">
           <button type="button" class="btn-cancel ui-btn ui-btn--secondary ui-btn--auto" (click)="cancelarEdicion()">Cancelar</button>
           <button type="submit" class="btn-save ui-btn ui-btn--primary ui-btn--auto">Guardar</button>
