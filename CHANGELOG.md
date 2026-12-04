@@ -9,6 +9,38 @@ Las versiones siguen el formato MAYOR.MENOR.PARCHE:
 
 ---
 
+## [1.2.4] — rama `release/1.2.4` (2026-12-03; se publica al unirla a `master`)
+
+Línea base: **LB-16**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.4`. Versión anterior: `1.2.3` (LB-15). Última versión antes de la exposición del 2026-12-05: fechas de ejemplo siempre cercanas, dos validaciones corregidas y la prueba de usuario (UAT) del 2026-12-03 como evidencia.
+
+### Correcciones
+- **Las citas abiertas de ejemplo caen siempre en el próximo martes o miércoles** (RFC-024; H-064, **parcial**). La fórmula de la v1.2.3 saltaba siempre a la semana siguiente (cargada un lunes, la cita 6 caía 7 días después). Ahora las citas 2 y 6 caen el próximo martes tras cargar la base y la 8 el miércoles; nunca el día de la carga ni un fin de semana. Ids, pacientes, médicos, horas, motivos y estados no cambian.
+- **"Editar paciente" del administrador ya no guarda con campos obligatorios vacíos** (RFC-025 (a); H-065). Antes, con `Nombres` vacío la pantalla decía "Paciente actualizado correctamente" y la base quedaba con el nombre vacío. Ahora el formulario avisa y no envía, y el servidor responde 400 ("Faltan campos obligatorios: …") si le llega un nombre, apellidos, DNI, fecha de nacimiento o sexo vacíos.
+- **Registrar un DNI repetido responde 409, no 500** (RFC-025 (b); H-072). El servidor ya no devuelve el texto interno de MySQL: responde 409 con "El DNI ya está registrado. Por favor use otro DNI o inicie sesión." y la pantalla de registro muestra ese mismo mensaje. Efecto aceptado: una edición del administrador que repita el DNI de otro paciente también recibe ahora 409 (antes 500).
+
+### También entra
+- **UAT previa a esta versión** (2026-12-03, solo observación): 36 pasos de los 3 roles en escritorio (1280 px) y celular (360 px); ninguno rompe la demostración; 0 peticiones fuera de `localhost`; 0 textos raros. Informe, capturas y consola en `docs/evidencias/uat-2026-12-03/`. De ahí salen los hallazgos **H-065 a H-074** en `docs/HALLAZGOS.md`.
+- **Verificación manual con clics reales en Chrome** (dato del usuario; la hora y el equipo: sin registro): el paciente reservó eligiendo la hora, el médico aceptó la cita en el modal y el administrador vio rechazado el nombre vacío al editar un paciente; todo OK y sin errores en la consola. Cubre lo que la UAT automatizada no pudo (ver su "Limitación importante").
+
+### Issues que se cierran con esta versión
+Ninguno: H-065 y H-072 no tienen número de issue en GitHub (sin registro).
+
+### Antes de actualizar
+- No hay variables de entorno nuevas ni dependencias nuevas.
+- **Hay que recargar la base** con `database/BDPostaMedica.sql` para que las citas 2, 6 y 8 tomen la fecha del próximo martes o miércoles (borra los datos locales). Sin recargarla todo funciona igual, pero conservan las fechas de la v1.2.3.
+- Quien llame a la API con un `PUT /api/paciente/actualizar/{id}` con campos obligatorios vacíos recibe ahora 400. Ninguna pantalla lo hace.
+
+### Lo que sigue pendiente
+- **H-064** sigue abierto en dos partes: 7 de las 21 citas (Atendidas de 2023) caen en fin de semana y hay pacientes varones en Ginecología (citas 5, 13 y 19).
+- De la UAT quedan abiertos H-066 a H-071, H-073 y H-074 (códigos en bruto en el admin, desplegables sin "Seleccione…", "Sexo" preseleccionado, "Eliminar cita" sobre citas Atendidas, cancelar = eliminar, el admin sin módulo de Citas, formatos de fecha y hora, clave `123456` de la semilla rechazada por el registro). Además: el 409 por DNI repetido en Médico y Administrador sigue en 500 (fuera de alcance de RFC-025) y borrar un paciente con un solo `confirm()` (problema 3 del informe, sin hallazgo registrado).
+- Lo pendiente de la v1.2.3 (H-061, H-062, y lo de la v1.2.1: H-052, H-037, H-054 a H-060 y H-024) sigue igual.
+- Sin probar: desconectar el adaptador de red del equipo con la aplicación abierta (`SETUP.md`, sección 7).
+
+### Pruebas de esta versión
+Ver la entrada de la tarea 43 en `docs/BITACORA.md` y `docs/evidencias/t43-release-v1.2.4.txt` (regresión aislada sobre `release/1.2.4`).
+
+---
+
 ## [1.2.3] — rama `release/1.2.3` (2026-12-03; se publica al unirla a `master`)
 
 Línea base: **LB-15**. Versión en `backend/pom.xml` y `frontend/package.json`: `1.2.3`. Versión anterior: `1.2.2` (LB-14). Preparación para la exposición del 2026-12-05: la aplicación funciona sin internet y los datos de ejemplo tienen fechas coherentes.
