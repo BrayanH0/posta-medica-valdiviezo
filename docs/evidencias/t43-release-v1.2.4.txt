@@ -1,0 +1,53 @@
+Release v1.2.4 (LB-16) - regresión aislada sobre release/1.2.4
+==============================================================
+Generada con e2e/bateria/correr.cjs. HEAD 3f58e84, 0 cambios sin commit.
+Fecha: 2026-12-03 (hora local del sistema). Puertos 8080 y 4200 libres antes y después de cada corrida.
+Salida completa en carpetas fuera del repositorio (los registros del backend no se versionan).
+
+1. Corrida válida sobre release/1.2.4 (20:46:29 a 20:51:17)
+-----------------------------------------------------------
+[20:46:29] rama release/1.2.4, HEAD 3f58e84, cambios sin commit: 0
+[20:46:39] fin ng-build exit=0
+[20:46:46] fin fe-32 exit=0          -> TOTAL: 32 SUCCESS
+[20:46:54] fin fe-todas exit=0       -> TOTAL: 107 SUCCESS
+[20:47:20] fin mvn-test exit=0       -> Tests run: 196, Failures: 0, Errors: 0, Skipped: 0
+[20:49:26] fin playwright exit=0     -> 116 passed (1.8m), --workers=1
+[20:50:53] fin bateria-on exit=0     -> P01-P28 con la BD recargada (P28 17/17)
+[20:51:16] fin bateria-off exit=0    -> P11 y P18 con el backend apagado (el fallo de red es el resultado esperado)
+[20:51:17] backend y frontend detenidos por correr.cjs; BD recargada (citas=21)
+Batería: 28 pruebas distintas (P01 a P28); ninguna con resultado distinto del esperado. Sin "already in use" en backend.log.
+
+2. Línea base: la misma corrida sobre develop ef4e96b (20:51:37 a 20:56:20)
+---------------------------------------------------------------------------
+ng build 0; frontend 32 y 107; mvn test 196/196; Playwright 116 passed (1.7m); batería P01-P28 y P11/P18 apagado sin fallos.
+Diff de bateria.txt y de bateria-apagado.txt contra la rama (sin la línea "# hora"): vacío (idénticos).
+Qué cambia el código respecto de develop: solo la versión 1.2.4 en backend/pom.xml, frontend/package.json y frontend/package-lock.json.
+Pruebas existentes modificadas: ninguna.
+
+3. Una primera corrida inválida (no cuenta)  - dato para la verdad completa
+---------------------------------------------------------------------------
+Primera corrida sobre el mismo HEAD (20:18:01 a ~20:44): ng build, fe-32, fe-todas y mvn test pasaron (32, 107 y 196),
+pero en Playwright fallaron por tiempo de espera (30 s cada una) decenas de pruebas de navegador (E16, E14, medico-*,
+rediseno-*, etc.; ~60 carpetas en e2e/test-results) y el backend dejó de registrar peticiones desde las 20:24.
+La detuve a mano (taskkill /PID 25540 /T /F) sin esperar su resultado. Causa: SIN REGISTRO. Comprobado después:
+- un clic de Chromium sobre una página mínima funcionó (427 ms);
+- con backend y ng serve levantados a mano, la prueba E16 pasó en 2.9 s;
+- la repetición completa (sección 1) dio todo en verde.
+Mi hipótesis (no probada): estado del equipo en ese momento (muchos procesos de servidores MCP abiertos); la UAT de la
+tarde ya había visto que el navegador automatizado dejaba de recibir clics (INFORME-UAT.md, "Limitación importante").
+Ninguna prueba ni código se cambió entre la corrida inválida y la válida.
+
+4. Verificación manual con clics reales en Chrome (dato del usuario)
+--------------------------------------------------------------------
+Reportada por el usuario en el chat el 2026-12-03 (hora, equipo y versión de Chrome: sin registro; sin capturas; yo no la
+presencié ni pude comprobarla, queda como dato del usuario):
+- El paciente reservó una cita eligiendo la hora.        -> OK
+- El médico aceptó la cita en el modal.                  -> OK
+- El administrador vio rechazado el nombre vacío al editar un paciente (RFC-025 a). -> OK
+- Consola del navegador: sin errores.
+Esto cubre lo que la UAT automatizada (INFORME-UAT.md) no pudo verificar: la selección de hora y los botones de los
+modales con ratón real.
+
+Límites
+-------
+Solo Chromium en las pruebas automáticas. Sin comparación contra el tag LB-16 (aún no existe). Despliegue real en Vercel: sin registro.

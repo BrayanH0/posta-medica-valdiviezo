@@ -14,7 +14,7 @@
 
     <groupId>com.centro_valdiviezo</groupId>
     <artifactId>backend</artifactId>
-    <version>1.2.3</version>
+    <version>1.2.4</version>
     <name>centro_valdiviezo</name>
     <description>Backend del sistema de citas Centro Valdiviezo</description>
 
